@@ -14,8 +14,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import kotlin.math.abs
 
+/**
+ * 流体云锥光进度条的可变着色器与绘制缓存。
+ *
+ * 每个 [ConicGlowProgressBar] 节点须持有独立实例，禁止跨节点复用。
+ * 构造时立即编译 `RuntimeShader`，初始化失败会直接抛出，不在绘制时吞错；
+ * 宿主可通过 `remember { runCatching { CouiConicProgressRenderer() } }` 捕获并切换降级 UI。
+ */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-internal class ConicProgressRenderer {
+class CouiConicProgressRenderer {
     private val trackPath = Path()
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val highlight = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -28,7 +35,7 @@ internal class ConicProgressRenderer {
         blendMode = BlendMode.SCREEN
     }
 
-    fun draw(
+    internal fun draw(
         canvas: Canvas,
         width: Float,
         centerY: Float,
@@ -98,8 +105,8 @@ internal class ConicProgressRenderer {
         argb: Int,
         motion: ConicProgressMotion,
     ) {
-        val lightHeight = CouiConicProgressDefaults.LightHeight
-        val pad = CouiConicProgressDefaults.LightPadding
+        val lightHeight = CouiConicProgressDefaults.lightHeight
+        val pad = CouiConicProgressDefaults.lightPadding
         // 原厂以物理横坐标调制高度，再在片元中按 RTL 翻转光尾。
         val physicalProgress = if (rtl) 1f - progress else progress
         val modulation = conicLightModulation(physicalProgress)
@@ -112,14 +119,14 @@ internal class ConicProgressRenderer {
             "shape", motion.height * modulation, motion.falloff * modulation, motion.slope, motion.baseWidth,
         )
         cone.setFloatUniform("strength", motion.alpha1, motion.alpha2)
-        cone.setFloatUniform("spotRadius", CouiConicProgressDefaults.SpotRadius)
+        cone.setFloatUniform("spotRadius", CouiConicProgressDefaults.spotRadius)
         canvas.translate(-pad, centerY - lightHeight / 2f)
         canvas.drawRect(0f, 0f, width + pad * 2f, lightHeight, light)
     }
 }
 
 private fun conicLightModulation(position: Float): Float {
-    val threshold = CouiConicProgressDefaults.PlayingHighlight
+    val threshold = CouiConicProgressDefaults.playingHighlight
     if (position > threshold) return 1f
     val x = (position / (threshold + .01f)).coerceIn(0f, 1f)
     // 原厂先由曲线的 x 反求参数，再求 y。固定八次迭代保留接近端点的结果。

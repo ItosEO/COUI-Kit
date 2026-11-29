@@ -14,8 +14,8 @@ internal class ConicProgressMotion {
     private val opacity = CouiSpring(1f, minimumChange = .0001f)
     private val highlight = CouiSpring(1f, minimumChange = .0001f)
     private val press = CouiSpring(0f, minimumChange = .01f)
-    private val seek = CouiSpring(0f)
-    private val tap = CouiSpring(0f)
+    private val seek = CouiSpring(0f) { syncHighlightDuringMotion() }
+    private val tap = CouiSpring(0f) { syncHighlightDuringMotion() }
     private val fling = CouiSeekBarFling()
     private var from = Mode.Off.profile
     private var mode = Mode.Off
@@ -24,15 +24,20 @@ internal class ConicProgressMotion {
     private var highlightTarget = 0f
     private var releaseAfterExpansion = false
     private var catchingUp = false
+    private var hostPlaying = false
+    private var hostInteractive = false
+    private var hostProgress = 0f
+    private var animatorsEnabled = true
     private var labelProgress by mutableFloatStateOf(0f)
+    private var draggingState by mutableStateOf(false)
     private var flinging by mutableStateOf(false)
     private var tapping by mutableStateOf(false)
 
+    val isDragging: Boolean get() = draggingState
     val expansion: Float get() = press.value.coerceIn(0f, 1f)
     val dragProgress: Float get() = seek.value.coerceIn(0f, 1f)
     val tapProgress: Float? get() = if (tapping) tap.value.coerceIn(0f, 1f) else null
     val animatedProgress: Float? get() = if (flinging) dragProgress else tapProgress
-    val elapsedProgress: Float get() = labelProgress
     val highlightAlpha: Float get() = lerp(highlightFrom, highlightTarget, highlight.value)
     val drawsCone: Boolean get() = mode != Mode.Off || shape.isRunning || opacity.isRunning
     val height: Float get() = lerp(from.height, mode.profile.height, shape.value)
@@ -42,35 +47,36 @@ internal class ConicProgressMotion {
     val alpha1: Float get() = lerp(from.alpha1, mode.profile.alpha1, opacity.value)
     val alpha2: Float get() = lerp(from.alpha2, mode.profile.alpha2, opacity.value)
 
-    fun update(playing: Boolean, dragging: Boolean, progress: Float, animate: Boolean) {
-        val next = when {
-            playing && dragging -> Mode.Dragging
-            playing -> Mode.Playing
-            else -> Mode.Off
+    fun visibleProgress(progress: Float, interactive: Boolean): Float = when {
+        draggingState -> dragProgress
+        interactive -> animatedProgress ?: progress
+        else -> progress
+    }
+
+    fun isTracking(interactive: Boolean): Boolean = draggingState || (interactive && tapping)
+
+    fun elapsedProgress(progress: Float, interactive: Boolean): Float =
+        if (interactive && (draggingState || flinging || tapping)) labelProgress else progress
+
+    fun sync(playing: Boolean, interactive: Boolean, progress: Float, animate: Boolean) {
+        hostPlaying = playing
+        hostInteractive = interactive
+        hostProgress = progress
+        animatorsEnabled = animate
+        if (!interactive) {
+            if (draggingState) {
+                seek.cancelComplete()
+                catchingUp = false
+                draggingState = false
+            }
+            cancelPlaybackMotion()
         }
-        if (next != mode) {
-            from = Profile(height, falloff, slope, baseWidth, alpha1, alpha2)
-            mode = next
-            shape.restart(if (next == Mode.Playing) .9f else .4f, animate)
-            opacity.restart(if (next == Mode.Playing) .3f else .4f, animate)
-        }
-        val showHighlight = progress > 0f && (playing || dragging)
-        if (progress > 0f && showHighlight != highlightVisible) {
-            highlightFrom = highlightAlpha
-            highlightTarget = if (showHighlight) 1f else 0f
-            highlightVisible = showHighlight
-            highlight.restart(.5f, animate)
-        }
-        if (!animate) {
-            if (shape.isRunning) shape.snapTo(1f)
-            if (opacity.isRunning) opacity.snapTo(1f)
-            if (highlight.isRunning) highlight.snapTo(1f)
-        }
+        updateEffects(animate)
     }
 
     fun dispose() {
-        stopDrag()
-        stopPlaybackMotion()
+        stopDrag(animate = false)
+        cancelPlaybackMotion()
         shape.cancel()
         opacity.cancel()
         highlight.cancel()
@@ -97,29 +103,39 @@ internal class ConicProgressMotion {
     }
 
     fun moveDrag(start: Float?, target: Float, width: Int, animate: Boolean) {
+        animatorsEnabled = animate
         if (start != null) {
+            cancelPlaybackMotion()
             seek.snapTo(start)
             labelProgress = start
-            catchingUp = abs(target.coerceIn(0f, 1f) - start) > 1f / CouiConicProgressDefaults.SeekUnits
+            catchingUp = abs(target.coerceIn(0f, 1f) - start) > 1f / CouiConicProgressDefaults.seekUnits
         }
         val clamped = target.coerceIn(0f, 1f)
         if (!animate) {
             seek.snapTo(clamped)
             labelProgress = quantizeSeek(clamped)
         } else if (catchingUp) {
-            val units = CouiConicProgressDefaults.SeekUnits
+            val units = CouiConicProgressDefaults.seekUnits
             seek.animateTo(target, response = .15f, minimumChange = 1f / width, onFrame = {
                 labelProgress = (it.coerceIn(0f, 1f) * units).toInt() / units.toFloat()
             })
         } else {
             labelProgress = quantizeSeek(clamped)
-            seek.animateTo(clamped, response = .15f, minimumChange = 1f / CouiConicProgressDefaults.SeekUnits)
+            seek.animateTo(clamped, response = .15f, minimumChange = 1f / CouiConicProgressDefaults.seekUnits)
+        }
+        if (!draggingState) {
+            draggingState = true
+            updateEffects(animate)
         }
     }
 
-    fun stopDrag() {
+    fun stopDrag(animate: Boolean = animatorsEnabled) {
         seek.cancelComplete()
         catchingUp = false
+        if (draggingState) {
+            draggingState = false
+            updateEffects(animate)
+        }
     }
 
     fun releaseDrag(target: Float, width: Int, speed: Float, frameSeconds: Float, onEnd: (Float) -> Unit) {
@@ -133,31 +149,43 @@ internal class ConicProgressMotion {
         fling.start(target * width, speed, frameSeconds, endPosition = width.toFloat(), onFrame = { x, _ ->
             seek.snapTo((x / width).coerceIn(0f, 1f))
             labelProgress = quantizeSeek(dragProgress)
+            syncHighlightDuringMotion()
             true
         }, onEnd = {
             flinging = false
+            updateEffects(animatorsEnabled)
             onEnd(labelProgress)
         })
     }
 
     fun moveTap(current: Float, target: Float, width: Int, animate: Boolean, onEnd: (Float) -> Unit) {
+        animatorsEnabled = animate
         val start = animatedProgress ?: current
         if (!flinging && !tapping) labelProgress = current
-        stopPlaybackMotion()
+        cancelPlaybackMotion()
         if (!animate || start == target) {
+            updateEffects(animate)
             onEnd(target)
             return
         }
         tap.snapTo(start)
         tapping = true
+        updateEffects(animate)
         // 原厂以像素求解位置弹簧，最小可见变化为 1px。
         tap.animateTo(target, response = .3f, minimumChange = 1f / width) {
             tapping = false
+            updateEffects(animatorsEnabled)
             onEnd(target)
         }
     }
 
     fun stopPlaybackMotion() {
+        val hadMotion = flinging || tapping
+        cancelPlaybackMotion()
+        if (hadMotion) updateEffects(animatorsEnabled)
+    }
+
+    private fun cancelPlaybackMotion() {
         if (flinging) {
             fling.cancel()
             flinging = false
@@ -165,6 +193,43 @@ internal class ConicProgressMotion {
         if (!tapping) return
         tap.cancelComplete()
         tapping = false
+    }
+
+    private fun syncHighlightDuringMotion() {
+        if (!highlightVisible &&
+            visibleProgress(hostProgress, hostInteractive) > 0f &&
+            (hostPlaying || isTracking(hostInteractive))
+        ) {
+            updateEffects(animatorsEnabled)
+        }
+    }
+
+    private fun updateEffects(animate: Boolean) {
+        val tracking = isTracking(hostInteractive)
+        val next = when {
+            hostPlaying && tracking -> Mode.Dragging
+            hostPlaying -> Mode.Playing
+            else -> Mode.Off
+        }
+        if (next != mode) {
+            from = Profile(height, falloff, slope, baseWidth, alpha1, alpha2)
+            mode = next
+            shape.restart(if (next == Mode.Playing) .9f else .4f, animate)
+            opacity.restart(if (next == Mode.Playing) .3f else .4f, animate)
+        }
+        val progress = visibleProgress(hostProgress, hostInteractive)
+        val showHighlight = progress > 0f && (hostPlaying || tracking)
+        if (progress > 0f && showHighlight != highlightVisible) {
+            highlightFrom = highlightAlpha
+            highlightTarget = if (showHighlight) 1f else 0f
+            highlightVisible = showHighlight
+            highlight.restart(.5f, animate)
+        }
+        if (!animate) {
+            if (shape.isRunning) shape.snapTo(1f)
+            if (opacity.isRunning) opacity.snapTo(1f)
+            if (highlight.isRunning) highlight.snapTo(1f)
+        }
     }
 
     private fun CouiSpring.restart(response: Float, animate: Boolean) {
@@ -190,8 +255,8 @@ internal class ConicProgressMotion {
 
 internal fun conicHighlightFraction(progress: Float, playing: Boolean, dragging: Boolean): Float =
     when {
-        playing -> min(progress, CouiConicProgressDefaults.PlayingHighlight)
-        dragging -> min(progress, CouiConicProgressDefaults.DraggingHighlight)
+        playing -> min(progress, CouiConicProgressDefaults.playingHighlight)
+        dragging -> min(progress, CouiConicProgressDefaults.draggingHighlight)
         else -> 0f
     }
 

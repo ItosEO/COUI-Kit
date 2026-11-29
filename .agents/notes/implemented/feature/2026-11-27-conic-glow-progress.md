@@ -27,4 +27,4 @@ PLK110 的 `media_card_section` 装配 `DirectionAwareSeekBar`。`x1` 配置 100
 
 ## Consequences
 
-轨道、白边、锥光和可选时间标签共用[触摸平移](../../../../coui/src/main/java/com/itos/coui/motion/CouiTouchMotion.kt)。Compose 在轨道图层内接收本地坐标。画布匹配实际命中区，居中绘制轨道。Android 13 及以上使用公开的 Canvas 与 RuntimeShader，卡片裁剪和媒体取色由宿主提供。
+轨道、白边、锥光和可选时间标签共用[触摸平移](../../../../coui/src/main/java/com/itos/coui/motion/CouiTouchMotion.kt)。非平移轨道 `Box` 接收指针输入并将窗口坐标送入 `CouiTouchMotion`，轨道 `Canvas` 与时间标签各自在绘制/图层阶段读取 `translationX`；进度坐标换算与点击命中扣除轨道平移量，避免负反馈。统一 `Layout` 让外层尺寸同时覆盖轨道命中区，动画弹簧进度延后到绘制与独立时间标签作用域读取。Android 13 及以上使用公开的 `Canvas` 与 `RuntimeShader`，通过公开的 [CouiConicProgressRenderer](../../../../coui/src/main/java/com/itos/coui/progressbar/CouiConicProgressRenderer.kt) 暴露初始化失败边界，默认样式预设归属 [CouiConicProgressDefaults](../../../../coui/src/main/java/com/itos/coui/progressbar/CouiConicProgressDefaults.kt)，卡片裁剪和媒体取色由宿主提供。
