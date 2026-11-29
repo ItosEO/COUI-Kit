@@ -1,25 +1,30 @@
 package com.itos.coui.demo
 
 import android.os.Build
+import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.itos.coui.layout.Divider
 import com.itos.coui.layout.Group
@@ -35,12 +40,17 @@ internal fun ConicGlowProgressSample() {
     var playing by rememberSaveable { mutableStateOf(true) }
     var seekable by rememberSaveable { mutableStateOf(true) }
     val title = stringResource(R.string.glow_progress_title)
+    val timeSize = with(LocalDensity.current) { 10.dp.toSp() }
+    val timeStyle = remember(timeSize) {
+        TextStyle(color = Color(0x8AFFFFFF), fontSize = timeSize, fontFeatureSettings = "tnum")
+    }
+    val durationSeconds = 180L
     LaunchedEffect(playing) {
         if (playing) {
             var previous = withFrameNanos { it }
             while (progress < 1f) {
                 val frame = withFrameNanos { it }
-                progress = (progress + (frame - previous) / 180_000_000_000f).coerceAtMost(1f)
+                progress = (progress + (frame - previous) / (durationSeconds * 1_000_000_000f)).coerceAtMost(1f)
                 previous = frame
             }
             playing = false
@@ -56,6 +66,13 @@ internal fun ConicGlowProgressSample() {
             Modifier.height(48.dp).semantics { contentDescription = title },
             progress = progress,
             playing = playing,
+            elapsedLabel = { fraction ->
+                val seconds = (fraction * durationSeconds).toLong()
+                BasicText(remember(seconds) { DateUtils.formatElapsedTime(seconds) }, style = timeStyle)
+            },
+            durationLabel = {
+                BasicText(remember { DateUtils.formatElapsedTime(durationSeconds) }, style = timeStyle)
+            },
             color = Color(0xFF81A2FF),
             onSeek = if (seekable) { next -> progress = next } else null,
         )

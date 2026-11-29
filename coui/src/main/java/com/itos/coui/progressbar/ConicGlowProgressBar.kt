@@ -8,8 +8,10 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -20,10 +22,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -31,6 +34,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -40,13 +45,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.itos.coui.input.CouiSeekBarDragTick
-import com.itos.coui.input.CouiSeekBarEdgeTick
 import com.itos.coui.input.isCouiTouchCancelled
-import com.itos.coui.input.performCouiSeekBarHaptic
 import com.itos.coui.motion.CouiTouchMotion
 import com.itos.coui.motion.CouiVelocityTracker
 import com.itos.coui.theme.CouiTheme
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -54,7 +58,7 @@ import kotlin.math.roundToInt
  * 流体云歌曲进度样式。宿主持有 [progress]（0 到 1）和 [playing]。
  *
  * [onSeek] 为空时只展示进度。点击跳转在动画到达目标后提交归一化进度，
- * 横拖在松手时提交，键盘和无障碍调节即时提交。拖动期间提供预览和系统触觉反馈，
+ * 慢拖在松手时提交，快甩在惯性结束时提交，键盘和无障碍调节即时提交。
  * 取消后恢复宿主值。
  * 锥光会画到轨道外，外层容器可按需要裁剪。
  */
@@ -68,7 +72,23 @@ fun ConicGlowProgressBar(
     trackColor: Color = Color(0x26FFFFFF),
     onSeek: ((Float) -> Unit)? = null,
 ) {
-    require(progress.isFinite()) { "progress must be finite" }
+    ConicGlowProgressBar(modifier, progress, playing, null, null, color, trackColor, onSeek)
+}
+
+/** [elapsedLabel] 在横拖与惯性期间接收预览位置，点击跳转在到达目标时更新时间。两侧标签与轨道同步横移。 */
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+@Composable
+fun ConicGlowProgressBar(
+    modifier: Modifier = Modifier,
+    progress: Float,
+    playing: Boolean,
+    elapsedLabel: (@Composable (Float) -> Unit)?,
+    durationLabel: (@Composable () -> Unit)?,
+    color: Color = CouiTheme.colorScheme.controlAccent,
+    trackColor: Color = Color(0x26FFFFFF),
+    onSeek: ((Float) -> Unit)? = null,
+) {
+    require(progress.isFinite()) { "进度必须为有限值" }
     val value = progress.coerceIn(0f, 1f)
     val interactive = onSeek != null
     val commit by rememberUpdatedState(onSeek)
@@ -83,12 +103,13 @@ fun ConicGlowProgressBar(
     var dragging by remember(interactive, rtl) { mutableStateOf(false) }
     val visibleProgress = when {
         dragging -> motion.dragProgress
-        interactive -> motion.tapProgress ?: value
+        interactive -> motion.animatedProgress ?: value
         else -> value
     }
+    val tracking = dragging || (interactive && motion.tapProgress != null)
     SideEffect {
-        if (!interactive) motion.stopTap()
-        motion.update(playing, dragging, visibleProgress, ValueAnimator.areAnimatorsEnabled())
+        if (!interactive) motion.stopPlaybackMotion()
+        motion.update(playing, tracking, visibleProgress, ValueAnimator.areAnimatorsEnabled())
     }
     DisposableEffect(motion) {
         onDispose { motion.dispose() }
@@ -97,12 +118,12 @@ fun ConicGlowProgressBar(
         onDispose { touch.dispose() }
     }
 
-    val seekInput = if (interactive) {
+    val seekActions = if (interactive) {
         Modifier
             .semantics {
                 setProgress { next ->
                     if (!next.isFinite()) false else {
-                        motion.stopTap()
+                        motion.stopPlaybackMotion()
                         commit?.invoke(next.coerceIn(0f, 1f))
                         true
                     }
@@ -111,7 +132,7 @@ fun ConicGlowProgressBar(
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
                 val step = CouiConicProgressDefaults.KeyIncrement
-                val current = motion.tapProgress ?: value
+                val current = motion.animatedProgress ?: value
                 val next = when (event.key) {
                     Key.DirectionLeft -> current + if (rtl) step else -step
                     Key.DirectionRight -> current + if (rtl) -step else step
@@ -121,50 +142,73 @@ fun ConicGlowProgressBar(
                     Key.MoveEnd -> 1f
                     else -> return@onKeyEvent false
                 }
-                motion.stopTap()
+                motion.stopPlaybackMotion()
                 commit?.invoke(next.coerceIn(0f, 1f))
                 true
             }
             .focusable()
+    } else Modifier
+    val seekInput = if (interactive) {
+        Modifier
             .onGloballyPositioned { touch.coordinates = it }
             .pointerInput(rtl, touch, view) {
+                val inputContext = currentCoroutineContext()
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     if (size.width <= 0) return@awaitEachGesture
                     val coordinates = touch.coordinates?.takeIf { it.isAttached }
-                    val tracker = coordinates?.let { CouiVelocityTracker(down.uptimeMillis) }
+                    fun startTracker(pointer: PointerInputChange): CouiVelocityTracker? {
+                        val layout = coordinates?.takeIf { it.isAttached } ?: return null
+                        return CouiVelocityTracker(pointer.uptimeMillis).also { it.add(pointer, layout, start = true) }
+                    }
+                    var tracker = startTracker(down)
+                    var seekVelocity = startTracker(down)
+                    var active = down.id
                     var releaseVelocity = Offset.Zero
-                    var lastDragTarget = 0f
-                    fun railX(x: Float): Float = x - touch.translationX.value
+                    var expanded = false
                     fun fraction(x: Float): Float {
-                        val width = size.width
-                        val physical = (x / width).coerceIn(0f, 1f)
-                        val logical = if (rtl) 1f - physical else physical
-                        return quantizeSeek(logical)
+                        val physical = x / size.width
+                        return if (rtl) 1f - physical else physical
                     }
                     try {
-                        if (coordinates != null) tracker?.add(down, coordinates)
-                        val start = Offset(railX(down.position.x), down.position.y)
+                        val start = down.position
                         if (ValueAnimator.areAnimatorsEnabled()) touch.begin(start, size) else touch.reset()
                         while (size.width > 0) {
                             val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            val change = event.changes.firstOrNull { it.id == active } ?: break
                             if (event.isCouiTouchCancelled() || change.isConsumed) break
+                            if (!change.pressed && event.changes.any { it.pressed }) {
+                                val next = event.changes.first { it.pressed }
+                                touch.switchPointer(change.position, next.position)
+                                active = next.id
+                                tracker?.recycle()
+                                seekVelocity?.recycle()
+                                tracker = startTracker(next)
+                                seekVelocity = startTracker(next)
+                                continue
+                            }
+                            if (change.pressed && event.type != PointerEventType.Move) continue
                             if (coordinates?.isAttached == true) tracker?.add(change, coordinates)
                             val position = change.position
-                            // 原厂 View 接收扣除 translationX 后的本地坐标。
-                            val localX = railX(position.x)
+                            val localX = position.x
                             if (!change.pressed) {
                                 releaseVelocity = Offset(tracker?.releaseVelocity()?.x ?: 0f, 0f)
                                 if (dragging ||
                                     (localX in 0f..size.width.toFloat() && position.y in 0f..size.height.toFloat())
                                 ) {
                                     change.consume()
-                                    val target = fraction(localX)
+                                    val animate = ValueAnimator.areAnimatorsEnabled()
+                                    val target = quantizeSeek(fraction(localX).coerceIn(0f, 1f))
                                     if (dragging) {
-                                        commit?.invoke(target)
+                                        val speed = if (animate) seekVelocity?.calculateVelocity(1000, 8000f)?.x ?: 0f else 0f
+                                        val hz = view.display?.refreshRate?.takeIf { it > 0f } ?: 60f
+                                        motion.releaseDrag(target, size.width, if (rtl) -speed else speed, 1f / hz) {
+                                            commit?.invoke(it)
+                                        }
                                     } else {
-                                        motion.moveTap(latestProgress, target, size.width, ValueAnimator.areAnimatorsEnabled()) {
+                                        motion.expand(animate)
+                                        expanded = true
+                                        motion.moveTap(latestProgress, target, size.width, animate) {
                                             commit?.invoke(it)
                                         }
                                     }
@@ -180,48 +224,48 @@ fun ConicGlowProgressBar(
                                 if (maxOf(horizontal, vertical) <= viewConfiguration.touchSlop) {
                                     // 主事件阶段之后，父级仍可能消费这次移动。
                                     if (awaitPointerEvent(PointerEventPass.Final).changes.any {
-                                            it.id == down.id && it.isConsumed
+                                            it.id == active && it.isConsumed
                                         }
                                     ) break
                                     continue
                                 }
                                 if (horizontal <= vertical) break
-                                val current = motion.tapProgress ?: latestProgress
-                                motion.stopTap()
-                                lastDragTarget = quantizeSeek(current)
+                                val current = motion.animatedProgress ?: latestProgress
+                                motion.stopPlaybackMotion()
+                                motion.expand(animate)
+                                expanded = true
                                 current
                             }
-                            val target = fraction(localX)
-                            motion.moveDrag(dragStart, target, animate)
+                            val raw = fraction(localX)
+                            val target = if (dragStart == null) raw.coerceIn(-1f, 2f) else raw.coerceIn(0f, 1f)
+                            // 轨道平移观察全部事件，进度惯性只采集方向仲裁实际转发的 MOVE。
+                            if (coordinates?.isAttached == true) seekVelocity?.add(change, coordinates)
+                            motion.moveDrag(dragStart, target, size.width, animate)
                             dragging = true
-                            if (target != lastDragTarget) {
-                                lastDragTarget = target
-                                view.performCouiSeekBarHaptic(
-                                    if (target == 0f || target == 1f) CouiSeekBarEdgeTick else CouiSeekBarDragTick,
-                                )
-                            }
                             change.consume()
                         }
                     } finally {
-                        motion.stopDrag()
+                        if (dragging) motion.stopDrag()
                         dragging = false
-                        if (ValueAnimator.areAnimatorsEnabled()) touch.release(releaseVelocity) else touch.reset()
+                        val animate = inputContext.isActive && ValueAnimator.areAnimatorsEnabled()
+                        if (expanded) motion.release(animate)
+                        if (animate) touch.release(releaseVelocity) else touch.reset()
                         tracker?.recycle()
+                        seekVelocity?.recycle()
                     }
                 }
             }
     } else Modifier
 
-    Box(
-        modifier
-            .fillMaxWidth()
-            .defaultMinSize(minWidth = 144.dp, minHeight = CouiConicProgressDefaults.ViewHeight)
-            .progressSemantics(visibleProgress)
-            .then(seekInput),
-    ) {
-        // Canvas 底层使用 Spacer，仅有最小高度时可能以零高度绘制。
-        Canvas(Modifier.matchParentSize()) {
-            translate(left = touch.translationX.value) {
+    val rail: @Composable (Modifier) -> Unit = { railModifier ->
+        Box(
+            railModifier
+                .fillMaxWidth()
+                .defaultMinSize(minWidth = 144.dp, minHeight = CouiConicProgressDefaults.ViewHeight)
+                .graphicsLayer { translationX = touch.translationX.value }
+                .then(seekInput),
+        ) {
+            Canvas(Modifier.matchParentSize()) {
                 renderer.draw(
                     canvas = drawContext.canvas.nativeCanvas,
                     width = size.width,
@@ -230,7 +274,7 @@ fun ConicGlowProgressBar(
                         CouiConicProgressDefaults.TrackExpansion.toPx() * motion.expansion),
                     progress = visibleProgress,
                     playing = playing,
-                    dragging = dragging,
+                    dragging = tracking,
                     rtl = rtl,
                     color = color,
                     trackColor = trackColor,
@@ -239,17 +283,39 @@ fun ConicGlowProgressBar(
             }
         }
     }
+    if (elapsedLabel == null && durationLabel == null) {
+        rail(modifier.progressSemantics(visibleProgress).then(seekActions))
+    } else {
+        Row(
+            modifier.fillMaxWidth().progressSemantics(visibleProgress).then(seekActions),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val labelOffset = Modifier.graphicsLayer { translationX = touch.translationX.value }
+            if (elapsedLabel != null) {
+                Box(labelOffset.padding(end = CouiConicProgressDefaults.LabelGap)) {
+                    elapsedLabel(if (interactive && (dragging || motion.animatedProgress != null)) motion.elapsedProgress else value)
+                }
+            }
+            rail(Modifier.weight(1f))
+            if (durationLabel != null) {
+                Box(labelOffset.padding(start = CouiConicProgressDefaults.LabelGap)) {
+                    durationLabel()
+                }
+            }
+        }
+    }
 }
 
-private fun quantizeSeek(progress: Float): Float {
+internal fun quantizeSeek(progress: Float): Float {
     val steps = CouiConicProgressDefaults.SeekUnits
     return (progress * steps).roundToInt() / steps.toFloat()
 }
 
 internal object CouiConicProgressDefaults {
-    val ViewHeight = 14.dp
+    val ViewHeight = 24.dp
     val TrackHeight = 4.dp
     val TrackExpansion = 2.dp
+    val LabelGap = 4.dp
     const val SeekUnits = 1000
     const val KeyIncrement = .05f
     const val PlayingHighlight = .2f

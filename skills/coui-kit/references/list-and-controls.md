@@ -62,7 +62,7 @@ Item(Modifier.couiButtonFeedback(CouiTheme.isDark, source, enabled, list = true)
 
 ## ConicGlowProgressBar
 
-**API 33+**。流体云播放进度用 `ConicGlowProgressBar(progress = fraction, playing = playing, onSeek = seek)`。宿主更新 0 至 1 的位置，赋空回调提供只读展示。锥光越过轨道，裁剪应用在有留白的卡片上。详见[锥光进度条](../../../docs/components/conic-glow-progress-bar.md)。
+**API 33+**。流体云播放进度用 `ConicGlowProgressBar(progress = fraction, playing = playing, onSeek = seek)`。宿主更新 0 至 1 的位置，省略回调可只读展示。快甩在惯性结束时提交。需要两侧时间时，传入 `elapsedLabel` 和 `durationLabel`，使用前者收到的进度格式化预览时间。锥光越过轨道，裁剪应用在有留白的卡片上。详见[锥光进度条](../../../docs/components/conic-glow-progress-bar.md)。
 
 ## ChipTabRow
 

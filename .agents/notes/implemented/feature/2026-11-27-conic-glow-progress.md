@@ -8,19 +8,17 @@ SleepDown 将流体云的锥光应用在朗读进度上，宿主版还叠加了�
 
 ## Decision
 
-[锥光进度条](../../../../docs/components/conic-glow-progress-bar.md)对齐 ColorOS 17 PMX110 17.0.0.115 的歌曲卡片。SystemUIPlugin 包 `com.oplus.systemui.plugins` 版本为 17.000.002，APK SHA-256 为 `43fc34f7d4aa9ce1882e454e449d84d610a9454cf36fe8c7c5fc97954b678372`。`media_card_section` 实际装配 `DirectionAwareSeekBar`，`s1.M/N` 分别写入媒体取色和播放位置，播放流将状态设为 PLAYING 或 PAUSED。背景设为明确的轨道色，绕过该 View 的背景模糊路径。
+[锥光进度条](../../../../docs/components/conic-glow-progress-bar.md)使用流体云歌曲卡片的锥光材质分支。PLK110 17.0.1.201(CN01) 的 `com.oplus.systemui.plugins` 版本为 17.000.002，APK SHA-256 为 `ce7f0315112f9f444011545a9893175fe060cc0e044c35f280c22ec70ae07922`。同版本号的 PMX110 17.0.0.115 包哈希为 `43fc34f7d4aa9ce1882e454e449d84d610a9454cf36fe8c7c5fc97954b678372`，混淆符号需要按包核对。
 
-播放时亮边长度为整条的五分之一，暂停拖动时为十分之一。可用长度不足时使用实际已播长度。SystemUIPlugin 的 `Sc` 字节码保留了 JADX 输出遗漏的跳转，Settings 同族 `IntentConicProgressRenderer` 也是同一判定。先绘制固色进度和白光并按轨道圆角裁剪，再在轨道外用 SCREEN 合成锥光。进度几何按端点直接结束，轨道两端无需 SleepDown 的半径外扩。RTL 低进度调制沿用原厂的物理位置，光尾方向随布局镜像。
+PLK110 的 `media_card_section` 装配 `DirectionAwareSeekBar`。`x1` 配置 1000 格、绝对位置拖动和媒体取色。布局显式关闭 `couiSeekBarEnableVibrator`，因此歌曲条不分发步进或端点触觉。普通 Slider 的反馈由它自己的使用场景决定。
 
-光形、两束光的透明度、白色亮边各自计时。[CouiSpring](../../../../coui/src/main/java/com/itos/coui/motion/CouiSpring.kt)承载临界阻尼弹簧，切换模式从当前绘制参数重新起算。歌曲卡片的横竖方向仲裁映射到 Compose 输入。横拖第一段先让当前位置追上手指，接着直接跟随。取消横拖或移除组件时释放预览和动画。
+材质分支先画背景，再裁剪固色进度与白色亮边，最后在裁剪外用 SCREEN 合成锥光。播放时亮边最多占整条的五分之一，暂停拖动时最多占十分之一。RTL 下光尾方向镜像，低进度光强仍取决于原厂的物理横坐标。光形、两束光的透明度和白色亮边分别用[弹簧](../../../../coui/src/main/java/com/itos/coui/motion/CouiSpring.kt)过渡。
 
-点击抬手后，`core.a.onTouchEvent → A6 → Q4` 用响应 0.3 秒、回弹量 0 的像素位置弹簧移动进度头，并保持按压轨道高度。`R4` 在正常结束时把量化位置交给媒体回调，随后退出按压。组件按轨道宽度换算最小可见变化，连续点击从当前动画位置改向，由最新目标提交。横拖接管、键盘或无障碍调节、关闭交互和移除组件均取消待提交的点击动画。
+`DirectionAwareSeekBar` 暂存 DOWN。横向移动超过阈值时重放 DOWN 并开始拖动，小位移点击在 UP 时重放 DOWN，竖向滑动交还父级。高度通道在开始处理 DOWN 后从 4 dp 增至 6 dp，快速抬手也须达到完整高度再回落。位置动画独立运行。首次横拖离显示位置超过一格时，像素弹簧持续接收本次手势的后续目标；近处起拖走归一化跟手通道。点击位置弹簧的响应为 0.3 秒，跟手响应为 0.15 秒。
 
-拖动触觉沿 `core.a.G → Lp` 在整数进度变化时分发。原厂线性马达区分步进与端点，View 分支分别使用 305 和 306。组件复用 [SeekBar 触觉适配](../../../../coui/src/main/java/com/itos/coui/input/CouiHaptics.kt)，按设备制造商选择 OPlus 系列反馈码或 Android 公开的轻触觉与端点反馈。[AOSP 的 ViewRootImpl](https://android.googlesource.com/platform/frameworks/base/+/01d329349864f78f7f1b4c774341514e8719eb9c/core/java/android/view/ViewRootImpl.java) 异步请求的返回值只能说明分发成功，设备识别须在提交反馈码之前完成。触觉按千分位输入去重。
+`core.a.j` 按释放速度选择直接结束或启动惯性。公共组件复用 Slider 的单轴阻尼积分。歌曲条按 `Na` 的碰撞模式 4 求解端点约束，可见进度夹紧在轨道内，速度和距约束目标的距离均低于阈值时才结束。播放状态由 `COUIIntentSeekBar.U` 先判定：播放中跟手显示拖动锥光，暂停跟手只显示短亮边。
 
-进度条的横向拉动沿原厂 `dispatchTouchEvent → Xn → M4 → G4`。`G4` 的进度条分支通过 `View.setTranslationX` 移动整条轨道及光效，轨道的按压高度则由 SeekBar 独立驱动。`COUIIntentSeekBar$1` 把同一位移交由歌曲卡片同步两侧时间文字。组件复用 [CouiTouchMotion](../../../../coui/src/main/java/com/itos/coui/motion/CouiTouchMotion.kt) 的阻尼和平移回弹通道，轨道、进度、白边及锥光作为整体横移。触点换算扣除当前偏移，避免回弹中再次按下造成进度跳变。宿主负责时间文字的布局。
-
-组件容器统一测量命中区与语义区，画布匹配容器的实际尺寸。Compose `Canvas` 底层的 `Spacer` 在单轴仅收到最小尺寸时会以零尺寸绘制，即使父布局已为它预留空间。扩大触摸区域时，居中的轨道仍使用自己的视觉高度。
+`COUIIntentSeekBar$1` 把轨道平移量同步给两侧时间文字。`r1.a` 在横拖或惯性期间更新当前时间，点击动画的中间帧只更新进度头。`r1.b` 收到结束通知后由宿主发送媒体命令。组件在正常完成时调用一次 `onSeek`，取消或移除丢弃待提交操作。宿主保有时钟、时间格式与播放器回执。
 
 ## Alternatives considered
 
@@ -29,4 +27,4 @@ SleepDown 将流体云的锥光应用在朗读进度上，宿主版还叠加了�
 
 ## Consequences
 
-进度和播放时钟由调用方持有，可以用只读模式复用 SleepDown 的展示用途。控件要求 Android 13，以公开 Canvas 和 RuntimeShader 绘制，调用方可提供颜色和卡片裁剪。绝对时间和播放器进度更新节流留在宿主。实际触觉强度由 ROM、设备及系统设置决定，专用马达波形和中间帧仍需 ColorOS 真机对照。
+轨道、白边、锥光和可选时间标签共用[触摸平移](../../../../coui/src/main/java/com/itos/coui/motion/CouiTouchMotion.kt)。Compose 在轨道图层内接收本地坐标。画布匹配实际命中区，居中绘制轨道。Android 13 及以上使用公开的 Canvas 与 RuntimeShader，卡片裁剪和媒体取色由宿主提供。

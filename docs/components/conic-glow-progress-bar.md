@@ -28,7 +28,26 @@ ConicGlowProgressBar(
 
 点击轨道后，进度头从当前显示位置滑向触点，动画到达目标时调用一次 `onSeek`。再次点击会改向最新目标，开始横拖则接管预览。系统关闭动画时，点击立即提交。
 
-横拖时暂时预览目标位置，轨道随拖动产生横向弹性位移，松手后回到原位并提交。进度换格时触发轻触觉，抵达首尾时触发端点反馈，受系统触觉设置控制。取消横拖后恢复宿主传入的进度。竖向手势可交还给外层滚动容器。键盘和 TalkBack 调节立即提交。宿主在跳转后更新 `progress`，并自行处理播放器时钟和异步 seek 的回执。
+横拖时进度头预览播放位置，轨道产生横向弹性位移。慢速松手时提交一次；快速甩动时进度继续移动，在惯性结束时提交一次。竖向手势交给外层滚动容器，取消横拖后恢复宿主进度。键盘和 TalkBack 调节立即提交。宿主在跳转后更新 `progress`，并处理播放器时钟与异步跳转的回执。
+
+## 显示播放时间
+
+```kotlin
+import android.text.format.DateUtils
+import androidx.compose.foundation.text.BasicText
+
+ConicGlowProgressBar(
+    progress = playbackFraction,
+    playing = isPlaying,
+    elapsedLabel = { fraction ->
+        BasicText(DateUtils.formatElapsedTime((fraction * durationSeconds).toLong()))
+    },
+    durationLabel = { BasicText(DateUtils.formatElapsedTime(durationSeconds)) },
+    onSeek = { fraction -> seekTo(fraction) },
+)
+```
+
+`durationSeconds` 是以秒为单位的 `Long`。横拖和惯性期间，左侧时间显示预览位置；点击跳转时，到达目标后才更新时间。两侧标签随轨道同步横移，组件在标签与轨道之间各留 4 dp。宿主控制时间格式与文字样式。
 
 ## 约束与外观
 

@@ -12,6 +12,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import kotlin.math.abs
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 internal class ConicProgressRenderer {
@@ -101,8 +102,7 @@ internal class ConicProgressRenderer {
         val pad = CouiConicProgressDefaults.LightPadding
         // 原厂以物理横坐标调制高度，再在片元中按 RTL 翻转光尾。
         val physicalProgress = if (rtl) 1f - progress else progress
-        val threshold = CouiConicProgressDefaults.PlayingHighlight
-        val modulation = if (physicalProgress > threshold) 1f else physicalProgress / (threshold + .01f)
+        val modulation = conicLightModulation(physicalProgress)
         cone.setFloatUniform("origin", width * progress + pad, lightHeight / 2f)
         cone.setFloatUniform(
             "tint", ((argb shr 16) and 255) * .003921f,
@@ -116,6 +116,20 @@ internal class ConicProgressRenderer {
         canvas.translate(-pad, centerY - lightHeight / 2f)
         canvas.drawRect(0f, 0f, width + pad * 2f, lightHeight, light)
     }
+}
+
+private fun conicLightModulation(position: Float): Float {
+    val threshold = CouiConicProgressDefaults.PlayingHighlight
+    if (position > threshold) return 1f
+    val x = (position / (threshold + .01f)).coerceIn(0f, 1f)
+    // 原厂先由曲线的 x 反求参数，再求 y。固定八次迭代保留接近端点的结果。
+    var t = .5f
+    repeat(8) {
+        val error = (3f - 2f * t) * t * t - x
+        val derivative = abs((6f - 6f * t) * t).coerceAtLeast(.000001f)
+        t = (t - error / derivative).coerceIn(0f, 1f)
+    }
+    return (3f - 2f * t) * t * t
 }
 
 // 两束同色锥光共用空间衰减。保留两路 alpha 合成及 RGB 主导时的预乘约束。
