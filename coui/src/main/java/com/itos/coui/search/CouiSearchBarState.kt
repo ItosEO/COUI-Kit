@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,15 +17,17 @@ import kotlin.math.pow
 class CouiSearchBarState internal constructor(expanded: Boolean) {
     var expanded by mutableStateOf(expanded)
         private set
-    private val width = CouiSpring(if (expanded) 1000f else 0f, .001f)
-    private val cancel = CouiSpring(if (expanded) 1000f else 0f, .001f)
-    private val page = CouiSpring(if (expanded) 1000f else 0f, .001f)
-    private val results = CouiSpring(if (expanded) 1000f else 0f, .001f)
+    private val width = CouiSpring(if (expanded) 1000f else 0f, MinimumVisibleChange)
+    private val cancel = CouiSpring(if (expanded) 1000f else 0f, MinimumVisibleChange)
+    private val page = CouiSpring(if (expanded) 1000f else 0f, MinimumVisibleChange)
+    private val results = CouiSpring(if (expanded) 1000f else 0f, MinimumVisibleChange)
     internal val widthProgress: Float get() = width.value / 1000f
     internal val cancelProgress: Float get() = cancel.value / 1000f
     internal val pageProgress: Float get() = page.value / 1000f
     internal var running by mutableStateOf(false)
     val active: Boolean get() = expanded || running || widthProgress > 0f
+    private val headerScrollLock = derivedStateOf { expanded || pageProgress > HeaderScrollLockProgress }
+    val blocksHeaderScroll: Boolean get() = headerScrollLock.value
     /** 原首页在进入时使用立方淡出，退出使用线性淡入。 */
     val contentAlpha: Float get() = (1f - pageProgress).coerceIn(0f, 1f).let { if (expanded) it.pow(3) else it }
     val resultsAlpha: Float get() = (results.value / 1000f).coerceIn(0f, 1f)
@@ -53,6 +56,11 @@ class CouiSearchBarState internal constructor(expanded: Boolean) {
 
     private fun updateRunning() {
         running = width.isRunning || cancel.isRunning || page.isRunning || results.isRunning
+    }
+
+    private companion object {
+        const val MinimumVisibleChange = 10f
+        const val HeaderScrollLockProgress = .05f
     }
 }
 

@@ -53,7 +53,7 @@ fun CollapsingTopAppBar(
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     val hasSearchBar = searchBar != null
-    val searchActive = hasSearchBar && searchState.active
+    val searchScrollLocked = hasSearchBar && searchState.blocksHeaderScroll
     val titleColor = if (color == Color.Unspecified) CouiTheme.colorSchemeFor(dark).onSurface else color
     val titleStyle = if (hasSearchBar) CouiTopAppBarDefaults.expandedTitleTextStyle() else remember(density) {
         val typeface = Typeface.create(Typeface.create("sans-serif-semibold", Typeface.NORMAL), 700, false)
@@ -84,7 +84,7 @@ fun CollapsingTopAppBar(
     SideEffect {
         state.updateRange(density, hasSearchBar, CouiCollapsingAppBarDefaults.titleOnlyHeight,
             CouiCollapsingAppBarDefaults.collapsedTitleHeight)
-        state.updateSearch(hasSearchBar && searchState.expanded, searchActive)
+        state.updateSearch(hasSearchBar && searchState.expanded, searchScrollLocked)
     }
     TopAppBarSurface(modifier.fillMaxWidth(), backdrop,
         referenceBlurRadius = with(density) { CouiTopAppBarDefaults.systemBlurRadiusPx.toDp() },
@@ -92,7 +92,7 @@ fun CollapsingTopAppBar(
             else CouiCollapsingAppBarDefaults.titleOnlyBlurExtension,
         gradientSpeed = CouiTopAppBarDefaults.systemGradientSpeed, gradientColor = backgroundColor, dark = dark,
         // 正文直接跟随已接受的滚动，标题保留弹簧跟随；模糊不能等标题追上后才补亮。
-        backgroundAlpha = if (!hasSearchBar || searchActive) 1f else
+        backgroundAlpha = if (!hasSearchBar || searchScrollLocked) 1f else
             (state.contentOffsetPx / (30 * density.density)).coerceIn(0f, 1f),
         topExtension = { with(density) { offset.toDp() } }, useCouiBlur = useCouiBlur) {
         Layout(modifier = Modifier.statusBarsPadding(), content = {
