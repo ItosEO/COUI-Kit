@@ -69,12 +69,11 @@ fun PersistentSearchBarExample(
 | 状态属性 | 类型 / 范围 | 联动用途 |
 | --- | --- | --- |
 | `expanded` | `Boolean` | 当前是否处于展开目标态；用来控制上层结果层是否可点击与可聚焦 |
-| `active` | `Boolean` | 包含展开态与正在进行的退场动画；用于在退场期间保持结果层挂载，同时禁用底层正文的点击与焦点 |
-| `blocksHeaderScroll` | `Boolean` | 搜索过渡仍在进行（展开中，或页面层回位进度大于 `5%`）；用于锁定顶栏滚动并门控底层正文滚动，早于 `active` 结束 |
+| `active` | `Boolean` | 包含展开态与退场遮罩过渡；用于在退场期间保持结果层挂载、锁定折叠顶栏滚动并同步禁用底层正文交互（滚动、点击、焦点与无障碍），退场视觉回位后同步释放 |
 | `contentAlpha` | `0f..1f` | 驱动被覆盖原正文的透明度（进入立方淡出、退出线性淡入） |
 | `resultsAlpha` | `0f..1f` | 驱动独立结果层的透明度 |
 
-- **独立结果层模式**：保留底层正文以维持原有滚动位置，在 `search.active` 期间禁用底层点击与焦点并附加 `Modifier.clearAndSetSemantics {}`；底层滚动改用 `search.blocksHeaderScroll` 门控，否则取消后要等弹簧尾声才恢复滚动；上层结果层以 `search.active` 保留退场绘制、以 `search.expanded` 控制可交互性，完整代码见[折叠顶栏](collapsing-app-bar.md)。
+- **独立结果层模式**：保留底层正文以维持原有滚动位置，在 `search.active` 期间同步禁用底层滚动、点击与焦点，并附加 `Modifier.clearAndSetSemantics {}`；上层结果层以 `search.active` 保留退场绘制、以 `search.expanded` 控制可交互性（含结果列表自身滚动），完整代码见[折叠顶栏](collapsing-app-bar.md)。
 - **直接筛选原列表**：若直接过滤原列表而无需独立结果遮罩，原列表可保持可见与可交互，无需绑定 `contentAlpha` 与 `resultsAlpha`，参见[首页 Demo](../../demo/src/main/java/com/itos/coui/demo/DemoApp.kt)。
 - **动画生命周期**：动画通道随创建 `state` 的组合释放；若需要临时移除 `SearchBar` 本身，只要将 `state` 保留在外层组合，顶栏与结果层仍可继续读取动画进度。
 

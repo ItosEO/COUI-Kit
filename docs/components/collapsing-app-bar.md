@@ -68,7 +68,7 @@ fun LargeTopAppBarPageExample(
 1. 创建背景源 `backdrop`、滚动状态 `scroll`、折叠状态 `header`、搜索状态 `search`，并在 `expanded` 时拦截系统返回键。
 2. 将 `header.nestedScrollConnection` 挂到宿主 `Scaffold`，在 `topBar` 中放入 `CollapsingTopAppBar` 与 `SearchBar`，将 `header.collapsedFraction` 传给搜索框的 `shadowProgress`。
 3. 在正文根容器挂载 `.couiBackdrop(backdrop)` 与不透明背景色，并用 `header.contentPadding(padding, density)` 排版滚动正文。
-4. 在 `search.blocksHeaderScroll` 期间禁用原正文滚动，在 `search.active` 期间同步淡出原正文并禁用其点击与无障碍语义，同时按 `search.resultsAlpha` 与偏移量显示上层结果容器。
+4. 在 `search.active` 期间同步淡出原正文并禁用其滚动、点击与无障碍语义，同时按 `search.resultsAlpha` 与偏移量显示上层结果容器。
 
 ~~~kotlin
 @Composable
@@ -139,7 +139,7 @@ fun CollapsingSearchPageExample(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(scroll, enabled = !search.blocksHeaderScroll)
+                    .verticalScroll(scroll, enabled = !search.active)
                     .padding(contentPadding)
                     .consumeWindowInsets(padding)
                     .graphicsLayer { alpha = search.contentAlpha }
@@ -181,11 +181,9 @@ fun CollapsingSearchPageExample(
   - 如需 COUI 弹性过界回弹与同帧触边交接，可将 `verticalScroll` 替换为 [couiVerticalScroll](../effects/overscroll.md)。
   - 若宿主换用 COUI [Scaffold](scaffold.md)，横向安全区与默认 `backdrop` 均由容器自动处理，可省略顶栏上的横向 `windowInsetsPadding` 和手动 `.couiBackdrop(backdrop)`。
 - **搜索遮罩与无障碍控制**：
-  - `CollapsingTopAppBar` 与 `SearchBar` 共享同一个 `search` 状态。展开搜索前会记录恢复位置（完全折叠时恢复折叠，其余恢复展开），且搜索过渡期间锁定顶栏普通滚动。
-  - 顶栏滚动锁由 `search.blocksHeaderScroll` 驱动：`expanded` 为 `true`，或页面/结果层回位进度仍大于 `5%` 时为 `true`。它不依赖胶囊宽度与取消按钮弹簧是否结束，取消后一次页面回位动画即可恢复滚动。
-  - 仅靠 `alpha = 0f` **无法**阻止触摸或焦点穿透。`search.active` 为 `true` 时，必须同步禁用底层正文的点击和焦点，并附加 `Modifier.clearAndSetSemantics {}` 移除无障碍子树。
-  - 底层正文的滚动请绑定 `search.blocksHeaderScroll`。`search.active` 还包含退场动画的弹簧尾声，用它门控滚动会让取消后的正文多冻结一段不可见时长，出现“正文不动、顶栏已解锁”的错位窗口。
-  - 上层结果容器在 `search.active` 期间保持组合以播放退场动画，交互权限应绑定到 `search.expanded`（退场期间不可点击且清除语义）。更多输入与返回规则见[常驻搜索](search-bar.md)。
+  - `CollapsingTopAppBar` 与 `SearchBar` 共享同一个 `search` 状态。展开搜索前会记录恢复位置（完全折叠时恢复折叠，其余恢复展开），`search.active` 期间锁定顶栏普通滚动，退场视觉回位后同帧释放顶栏滚动与底层正文交互。
+  - 仅靠 `alpha = 0f` **无法**阻止触摸或焦点穿透。`search.active` 为 `true` 时，必须同步禁用底层正文的滚动、点击和焦点，并附加 `Modifier.clearAndSetSemantics {}` 移除无障碍子树。
+  - 上层结果容器在 `search.active` 期间保持组合以播放退场动画，交互权限（含结果列表自身滚动）应绑定到 `search.expanded`（退场期间不可点击、不可滚动且清除语义）。更多输入与返回规则见[常驻搜索](search-bar.md)。
 
 ### 仅显示标题（无搜索槽）
 
@@ -222,7 +220,6 @@ fun CollapsingTitleOnlyExample(
 | `CollapsingTopAppBar` | `dark` | `CouiTheme.isDark` | 仅控制顶栏自身配色；内部 `SearchBar` 需同步传入相同 `dark` 或共处同一局部 `CouiTheme` |
 | `CollapsingTopAppBar` | `searchBar` | `null` | 传入 `null` 显示固定小标题；需要排列多个搜索区控件时可在槽内组合 `Row` 或 `Column` |
 | `CouiCollapsingAppBarState` | `collapsedFraction` / `contentPadding(...)` | — | `collapsedFraction` 范围为 `0f..1f`，可传给 `SearchBar.shadowProgress` |
-| `CouiSearchBarState` | `blocksHeaderScroll` | — | 搜索过渡期间为 `true`（展开中，或页面层回位进度大于 `5%`）；顶栏滚动锁与底层正文滚动门控共用此信号 |
 
 ## 装配注意事项
 

@@ -53,7 +53,7 @@ fun CollapsingTopAppBar(
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     val hasSearchBar = searchBar != null
-    val searchScrollLocked = hasSearchBar && searchState.blocksHeaderScroll
+    val searchActive = hasSearchBar && searchState.active
     val titleColor = if (color == Color.Unspecified) CouiTheme.colorSchemeFor(dark).onSurface else color
     val titleStyle = if (hasSearchBar) CouiTopAppBarDefaults.expandedTitleTextStyle() else remember(density) {
         val typeface = Typeface.create(Typeface.create("sans-serif-semibold", Typeface.NORMAL), 700, false)
@@ -84,16 +84,16 @@ fun CollapsingTopAppBar(
     SideEffect {
         state.updateRange(density, hasSearchBar, CouiCollapsingAppBarDefaults.titleOnlyHeight,
             CouiCollapsingAppBarDefaults.collapsedTitleHeight)
-        state.updateSearch(hasSearchBar && searchState.expanded, searchScrollLocked)
+        state.updateSearch(hasSearchBar && searchState.expanded, searchActive)
     }
     TopAppBarSurface(modifier.fillMaxWidth(), backdrop,
         referenceBlurRadius = with(density) { CouiTopAppBarDefaults.systemBlurRadiusPx.toDp() },
         bottomExtension = if (hasSearchBar) CouiCollapsingAppBarDefaults.searchBlurExtension
             else CouiCollapsingAppBarDefaults.titleOnlyBlurExtension,
         gradientSpeed = CouiTopAppBarDefaults.systemGradientSpeed, gradientColor = backgroundColor, dark = dark,
-        // 正文直接跟随已接受的滚动，标题保留弹簧跟随；模糊不能等标题追上后才补亮。
-        backgroundAlpha = if (!hasSearchBar || searchScrollLocked) 1f else
-            (state.contentOffsetPx / (30 * density.density)).coerceIn(0f, 1f),
+        // 正文直接跟随已接受的滚动，标题保留弹簧跟随；搜索退场时与页面进度取大以连续淡出，避免解锁瞬间跳变。
+        backgroundAlpha = if (!hasSearchBar) 1f else
+            maxOf((state.contentOffsetPx / (30 * density.density)).coerceIn(0f, 1f), p),
         topExtension = { with(density) { offset.toDp() } }, useCouiBlur = useCouiBlur) {
         Layout(modifier = Modifier.statusBarsPadding(), content = {
             BasicText(title, Modifier.semantics { heading() }.graphicsLayer {
