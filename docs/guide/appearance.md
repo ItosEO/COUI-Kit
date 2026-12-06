@@ -42,8 +42,15 @@ Coui.initialize(defaultStyle = CouiMaterial3Style(useHctColors = false))
 
 ~~~kotlin
 // 在宿主 @Composable 作用域中包裹需要自定义外观的子树
-val colors = (if (dark) CouiPresets.Dark else CouiPresets.Light)
-    .copy(accent = Color(0xFF0080FF))
+val preset = if (dark) CouiPresets.Dark else CouiPresets.Light
+val accent = Color(0xFF00915C)
+val accentOnSurface = if (dark) Color(0xFF4CD964) else Color(0xFF008052)
+val colors = preset.copy(
+    accent = accent,
+    accentOnSurface = accentOnSurface,
+    checkboxAccent = accent,
+    menuCheckboxAccent = accentOnSurface,
+)
 CouiTheme(darkTheme = dark, colorScheme = colors) {
     content()
 }
