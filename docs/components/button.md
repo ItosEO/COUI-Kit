@@ -64,6 +64,21 @@ Button(
 )
 ~~~
 
+### 自定义内容槽位（图标 / 图标加文字）
+
+省略 `text` 并传入尾随 `content` 槽位即可在胶囊内放置图标或图标加文字；内部通过 `ProvideCouiContent` 自动桥接当前启用/禁用态内容色：
+
+~~~kotlin
+// 纯图标胶囊按钮（宽 > 高呈平滑胶囊，等宽高呈正圆）
+Button(
+    modifier = Modifier.size(width = 52.dp, height = 36.dp),
+    onClick = onToggle,
+    style = if (active) CouiButtonStyle.Primary else CouiButtonStyle.Secondary,
+) {
+    Icon(imageVector = icon, contentDescription = label)
+}
+~~~
+
 ### 自定义强调色、警告色与透明按钮
 
 优先通过 `CouiButtonDefaults.primaryColors`、`secondaryColors`、`transparentColors` 基于当前主题生成色板后再 `copy` 覆盖，避免手写全部 4 个启用/禁用角色：
