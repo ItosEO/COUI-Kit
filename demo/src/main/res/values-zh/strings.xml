@@ -96,6 +96,14 @@
     <string name="material_theme_toggle">使用 Material 主题配色</string>
     <string name="demo_settings">设置</string>
     <string name="demo_theme_settings">主题设置</string>
+    <string name="theme_style">主题样式</string>
+    <string name="theme_style_summary">应用于 COUI 组件与示例页面的强调色。</string>
+    <string name="theme_style_blue">星河蓝</string>
+    <string name="theme_style_green">森野绿</string>
+    <string name="theme_style_purple">星云紫</string>
+    <string name="theme_style_orange">暮光橙</string>
+    <string name="theme_style_pink">樱花粉</string>
+    <string name="theme_style_cyan">碧海青</string>
     <string name="demo_navigation_settings">底栏设置</string>
     <string name="progressive_blur_comparison">顶栏模糊</string>
     <string name="compose_progressive_blur">使用 Compose 渐进模糊</string>

@@ -96,6 +96,14 @@
     <string name="material_theme_toggle">Material theme colors</string>
     <string name="demo_settings">Settings</string>
     <string name="demo_theme_settings">Theme settings</string>
+    <string name="theme_style">Theme style</string>
+    <string name="theme_style_summary">Accent color used across COUI components and sample pages.</string>
+    <string name="theme_style_blue">Galaxy blue</string>
+    <string name="theme_style_green">Forest green</string>
+    <string name="theme_style_purple">Nebula purple</string>
+    <string name="theme_style_orange">Twilight orange</string>
+    <string name="theme_style_pink">Cherry pink</string>
+    <string name="theme_style_cyan">Ocean cyan</string>
     <string name="demo_navigation_settings">Navigation bar settings</string>
     <string name="progressive_blur_comparison">Top app bar blur</string>
     <string name="compose_progressive_blur">Use Compose progressive blur</string>

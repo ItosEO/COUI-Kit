@@ -5,8 +5,10 @@ import com.itos.coui.dialog.CouiDialogActionStyle
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.Dialog
 import com.itos.coui.menu.rememberCouiWindowBackdrop
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import com.itos.coui.checkbox.Checkbox
 import androidx.compose.runtime.Composable
@@ -31,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.itos.coui.layout.Divider
 import com.itos.coui.layout.Group
+import com.itos.coui.menu.CouiMenuItem
 import kotlin.math.roundToInt
 
 @Composable
@@ -107,7 +111,25 @@ internal fun SettingsDemo(dark: Boolean, preferences: DemoPreferences,
     rightAccessory: Boolean, onRightAccessoryChange: (Boolean) -> Unit,
     onAbout: () -> Unit, onReset: () -> Unit) {
     var reset by rememberSaveable { mutableStateOf(false) }
+    var styleExpanded by rememberSaveable { mutableStateOf(false) }
     Group(title = stringResource(R.string.demo_theme_settings)) {
+        DemoPopupPreference(
+            title = stringResource(R.string.theme_style),
+            summary = stringResource(R.string.theme_style_summary),
+            value = stringResource(preferences.themeStyle.label),
+            expanded = styleExpanded,
+            onExpandedChange = { styleExpanded = it },
+            items = DemoThemeStyle.entries.map { style ->
+                CouiMenuItem(style, stringResource(style.label), selected = style == preferences.themeStyle)
+            },
+            onItemClick = { preferences.themeStyle(it.value) },
+            menuStyle = demoMenuStyle(dark),
+            showSelectionCheckmark = true,
+            icon = {
+                Box(Modifier.size(20.dp).clip(CircleShape).background(preferences.themeStyle.accent(dark)))
+            },
+        )
+        Divider()
         DemoSwitchPreference(title = stringResource(R.string.material_theme_toggle), checked = preferences.materialTheme,
             onCheckedChange = preferences::materialTheme)
     }
