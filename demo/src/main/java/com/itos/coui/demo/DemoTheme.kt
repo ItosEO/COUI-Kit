@@ -19,7 +19,6 @@ import com.itos.coui.shape.CouiCapsuleShape
 import com.itos.coui.shape.CouiShape
 import com.kyant.capsule.ContinuousRoundedRectangle
 import com.itos.coui.theme.CouiTheme
-import com.itos.coui.theme.CouiPresets
 import com.itos.coui.theme.LocalCouiDarkTheme
 
 internal object DemoShapes {
@@ -38,15 +37,23 @@ internal object DemoShapes {
 }
 
 @Composable
-internal fun DemoTheme(dark: Boolean, materialTheme: Boolean = true, content: @Composable () -> Unit) {
+internal fun DemoTheme(dark: Boolean, materialTheme: Boolean = true,
+    themeStyle: DemoThemeStyle = DemoThemeStyle.BLUE, content: @Composable () -> Unit) {
     val context = LocalContext.current
+    val native = themeStyle.colorScheme(dark)
+    val inverse = themeStyle.colorScheme(!dark)
     val colors = if (materialTheme) {
-        val dynamic = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        // 页面与卡片分别使用 Material 的容器色和亮表面。
-        dynamic.copy(surface = dynamic.surfaceContainer, background = dynamic.surfaceContainer)
+        val dynamicScheme = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        // 表面与背景跟随壁纸动态色；强调色由主题样式覆盖，和关闭 Material 配色时保持一致。
+        dynamicScheme.copy(
+            primary = native.accent, onPrimary = native.onAccent,
+            inversePrimary = inverse.accent,
+            tertiary = native.accentOnSurface, onTertiary = native.onAccent,
+            surfaceTint = native.accent,
+            // 页面与卡片分别使用 Material 的容器色和亮表面。
+            surface = dynamicScheme.surfaceContainer, background = dynamicScheme.surfaceContainer,
+        )
     } else {
-        val native = if (dark) CouiPresets.Dark else CouiPresets.Light
-        val inverse = if (dark) CouiPresets.Light else CouiPresets.Dark
         // Demo 中的 M3 内容与采样背景也使用原生配色，避免从外层带入动态色。
         (if (dark) darkColorScheme() else lightColorScheme()).copy(
             primary = native.accent, onPrimary = native.onAccent,
@@ -74,7 +81,7 @@ internal fun DemoTheme(dark: Boolean, materialTheme: Boolean = true, content: @C
     MaterialTheme(colorScheme = colors) {
         CompositionLocalProvider(LocalCouiDarkTheme provides dark, LocalContentColor provides colors.onBackground) {
             if (materialTheme) scopedContent()
-            else CouiTheme(darkTheme = dark, content = scopedContent)
+            else CouiTheme(darkTheme = dark, colorScheme = native, content = scopedContent)
         }
     }
 }

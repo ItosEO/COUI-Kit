@@ -38,7 +38,7 @@ abstract class DemoHostActivity : ComponentActivity() {
                     isAppearanceLightNavigationBars = !dark
                 }
             }
-            DemoTheme(dark = dark, materialTheme = preferences.materialTheme) {
+            DemoTheme(dark = dark, materialTheme = preferences.materialTheme, themeStyle = preferences.themeStyle) {
                 ProvideCouiTopAppBarBlur(useComposeBlur = preferences.composeProgressiveBlur) {
                     ProvideCouiMenuBackdrop(isolateContent = false) { windowSource ->
                         Box(Modifier.fillMaxSize().then(windowSource)) {

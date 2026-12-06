@@ -16,6 +16,12 @@ internal class DemoPreferences private constructor(context: Context) {
     var materialTheme by mutableStateOf(store.getBoolean("materialTheme", false))
         private set
     fun materialTheme(value: Boolean) { materialTheme = value; store.edit().putBoolean("materialTheme", value).apply() }
+    var themeStyle by mutableStateOf(DemoThemeStyle.from(store.getString("themeStyle", null)))
+        private set
+    fun themeStyle(value: DemoThemeStyle) {
+        themeStyle = value
+        store.edit().putString("themeStyle", value.id).apply()
+    }
     var contour by mutableStateOf(store.getBoolean("contour", true))
         private set
     var composeProgressiveBlur by mutableStateOf(store.getBoolean("composeProgressiveBlur", true))
@@ -56,7 +62,7 @@ internal class DemoPreferences private constructor(context: Context) {
         backPreset = value
         store.edit().putBoolean("aospBackPreview", value == CouiBackPreset.AOSP).apply()
     }
-    fun reset() { materialTheme(false); contour(true); composeProgressiveBlur(true); setTransitionPreset(CouiBackPreset.CHATGPT) }
+    fun reset() { materialTheme(false); themeStyle(DemoThemeStyle.BLUE); contour(true); composeProgressiveBlur(true); setTransitionPreset(CouiBackPreset.CHATGPT) }
 
     companion object {
         private var instance: DemoPreferences? = null
