@@ -9,6 +9,11 @@
     <string name="button_secondary_label">普通次按钮</string>
     <string name="button_single_char">好</string>
     <string name="button_long_label">这是一段较长的按钮文案，用于演示最多两行折行与末尾省略效果</string>
+    <string name="button_section_icon_slot">图标与组合内容</string>
+    <string name="button_icon_add">新建</string>
+    <string name="button_icon_favorite">收藏</string>
+    <string name="button_icon_share">分享</string>
+    <string name="button_icon_settings">设置</string>
     <string name="button_section_custom_accent">自定义主题色</string>
     <string name="button_accent_green">绿色</string>
     <string name="button_accent_orange">橙色</string>

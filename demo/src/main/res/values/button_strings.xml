@@ -9,6 +9,11 @@
     <string name="button_secondary_label">Secondary button</string>
     <string name="button_single_char">OK</string>
     <string name="button_long_label">Long button label demonstrating automatic two-line wrapping and ellipsis truncation</string>
+    <string name="button_section_icon_slot">Icon and custom content</string>
+    <string name="button_icon_add">New</string>
+    <string name="button_icon_favorite">Favorite</string>
+    <string name="button_icon_share">Share</string>
+    <string name="button_icon_settings">Settings</string>
     <string name="button_section_custom_accent">Custom accent color</string>
     <string name="button_accent_green">Green</string>
     <string name="button_accent_orange">Orange</string>

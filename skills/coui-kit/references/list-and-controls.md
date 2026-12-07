@@ -23,35 +23,48 @@ Group(title = groupTitle, footer = note, colors = colors) {
 
 ## Button
 
-`com.itos.coui.button.Button` 为独立胶囊文字按钮，提供 `CouiButtonStyle.Secondary`（默认）、`Primary`、`Transparent` 三档（`Dialog` 的 `CouiDialogActionStyle`/`CouiDialogActionColors` 为其别名）：
+`com.itos.coui.button.Button` 为独立胶囊操作按钮，提供 `CouiButtonStyle.Secondary`（默认）、`Primary`、`Transparent` 三档（`Dialog` 的 `CouiDialogActionStyle`/`CouiDialogActionColors` 为其别名），通过尾随 `RowScope` 内容槽放置文字、纯图标或图标加文字，自动提供启用/禁用态内容色与 `CouiButtonDefaults.textStyle()`（与 `CouiTextKind.Button` 同源）：
 
 ```kotlin
-// 1) 普通次按钮 / 主题色主按钮 / 透明按钮（API 31+）
-Button(text = cancelText, onClick = onCancel)
-Button(Modifier.fillMaxWidth(), text = saveText, onClick = onSave, enabled = canSave, style = CouiButtonStyle.Primary)
-Button(text = skipText, onClick = onSkip, style = CouiButtonStyle.Transparent)
+// 1) 普通次按钮 / 主题色主按钮 / 透明按钮（API 31+；M3 宿主直接放 Text，原生可用 com.itos.coui.text.Text(..., CouiTextKind.Button)）
+Button(onClick = onCancel) { Text(cancelText, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+Button(Modifier.fillMaxWidth(), onClick = onSave, enabled = canSave, style = CouiButtonStyle.Primary) {
+    Text(saveText, maxLines = 2, overflow = TextOverflow.Ellipsis)
+}
+Button(onClick = onSkip, style = CouiButtonStyle.Transparent) { Text(skipText, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 
-// 2) 自定义强调色与警告色（整颗强调 / 仅文字变色）
-Button(text = deleteText, onClick = onDelete, style = CouiButtonStyle.Primary,
-    colors = CouiButtonDefaults.primaryColors(errorColor))
-Button(text = removeText, onClick = onRemove,
-    colors = CouiButtonDefaults.secondaryColors().copy(content = errorColor, disabledContent = errorColor.copy(alpha = 0.38f)))
-Button(text = clearText, onClick = onClear, style = CouiButtonStyle.Transparent,
-    colors = CouiButtonDefaults.transparentColors().copy(content = errorColor, disabledContent = errorColor.copy(alpha = 0.38f)))
+// 2) 纯图标正圆（传 PaddingValues(0.dp) 避免默认水平 12.dp 撑宽破坏正圆）与图标 + 文字
+Button(onClick = onToggle, style = CouiButtonStyle.Primary, contentPadding = PaddingValues(0.dp)) {
+    Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp))
+}
+Button(onClick = onShare, style = CouiButtonStyle.Secondary) {
+    Icon(shareIcon, contentDescription = null, modifier = Modifier.size(18.dp))
+    Spacer(Modifier.width(6.dp))
+    Text(shareText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
 
-// 3) 按钮自身实时背景模糊材质（API 34+；backdrop 必须为不含本按钮的不透明兄弟节点）
+// 3) 自定义强调色与警告色（整颗强调 / 仅内容变色）
+Button(onClick = onDelete, style = CouiButtonStyle.Primary, colors = CouiButtonDefaults.primaryColors(errorColor)) {
+    Text(deleteText, maxLines = 2, overflow = TextOverflow.Ellipsis)
+}
+Button(onClick = onRemove,
+    colors = CouiButtonDefaults.secondaryColors().copy(content = errorColor, disabledContent = errorColor.copy(alpha = 0.38f))) {
+    Text(removeText, maxLines = 2, overflow = TextOverflow.Ellipsis)
+}
+
+// 4) 按钮自身实时背景模糊材质（API 34+；backdrop 必须为不含本按钮的不透明兄弟节点）
 val backdrop = rememberCouiBackdrop()
 Box(Modifier.fillMaxWidth()) {
     Box(Modifier.matchParentSize().couiBackdrop(backdrop)) { /* 不透明背景 */ }
-    Button(text = startText, onClick = onStart,
-        backdrop = if (Build.VERSION.SDK_INT >= 34) backdrop else null,
-        style = CouiButtonStyle.Primary) // Primary 10px 模糊不染色；Secondary/Transparent 25px 模糊按 themeTint 染色
+    Button(onClick = onStart, backdrop = if (Build.VERSION.SDK_INT >= 34) backdrop else null,
+        style = CouiButtonStyle.Primary) { Text(startText, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 ```
 
 ### 避坑
 
-- **入口校验与门槛**：`text` 不可空白（`IllegalArgumentException`）；API 31–33 传非空 `backdrop` 抛 `IllegalStateException`，低版本须传 `null`。
+- **入口校验与门槛**：API 31–33 传非空 `backdrop` 抛 `IllegalStateException`，低版本须传 `null`。旧 `Button(text = ..., onClick = ...)` 已弃用（保留过渡重载，空白文案抛 `IllegalArgumentException`），新代码统一用尾随 `content` 槽位。
+- **纯图标正圆内边距与无障碍**：默认 `contentPadding` 为水平 `12.dp`、垂直 `4.dp`；纯图标正圆/紧凑胶囊必须传 `contentPadding = PaddingValues(0.dp)`（否则默认 `44.dp` + `24.dp` 图标变成 `48.dp × 44.dp` 胶囊或小尺寸下裁切图标），并给图标传非空 `contentDescription`；图标加文字时图标 `contentDescription = null`。
 - **禁止自采样与双重模糊**：`backdrop` 只能挂在兄弟背景节点上，勿包住按钮；模糊 `Dialog` 内部用 `CouiDialogAction`，不要再给按钮传 `backdrop`。
 - **重名与交互**：与 M3 同文件混用时用 `import com.itos.coui.button.Button as CouiButton`；`interactionSource` 由组件内部管理；按住拖拽越过阈值会自动接管移动防止带动父页滚动，宿主无需禁滚。
 - **短文字按钮宽度**：默认最小 `44.dp × 44.dp`（左右内边距各 `12.dp`）；「重试」「启用」等两字独立按钮除非水平空间非常紧张，推荐加 `Modifier.widthIn(min = 80.dp)` 设最小宽度，更长文案仍可自动撑宽且高度保持默认。

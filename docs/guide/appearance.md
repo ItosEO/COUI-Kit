@@ -94,7 +94,7 @@ CouiTheme(darkTheme = dark, colorScheme = colors) {
 
 字体与内容色解析补充规则：
 
-- **局部字体族定制**：`ChipTab` 取 `labelLarge` 的字体族；`Dialog` 分别取 `titleLarge`（标题）、`bodyMedium`（正文）、`labelLarge`（按钮）、`bodyLarge`（输入）与 `labelSmall`（计数）的字体族。两者的字号、字重与排版仍由组件自身控制；未启用 M3 适配时使用系统字体策略。
+- **局部字体族定制**：`ChipTab` 取 `labelLarge` 的字体族；`Dialog` 与 `Button` 分别取 `titleLarge`（标题）、`bodyMedium`（正文）、`labelLarge`（按钮，`CouiTextKind.Button` 同源）、`bodyLarge`（输入）与 `labelSmall`（计数）的字体族。两者的字号、字重与排版仍由组件自身控制；未启用 M3 适配时使用系统字体策略。
 - **COUI 文本组件（`com.itos.coui.text.Text`）**：提供固定 COUI 排版角色（`kind` 必填），文字颜色依次取「显式 `color` → 已提供的 `LocalCouiContentColor` → 当前 `CouiTheme.colorScheme.onSurface`」，在独立布局中省略颜色即可跟随主题（详见 [Item](../components/item.md#配色与文字)）。菜单项则读取 `CouiTheme.typography.menuItem` 的字号、字重与字体族。
 - **`LocalCouiContentColor` 约定**：缺省值为 `Color.Unspecified`（表示未提供内容色）。直接读取该 Local 的宿主应在未指定时自行取当前主题色；COUI 的文字和图标已在消费处完成解析。显式颜色（包含 `Color.Transparent`）始终优先；图标显式传入 `tint = Color.Unspecified` 时保留不染色语义。
 
@@ -127,7 +127,7 @@ CouiTheme(darkTheme = dark, colorScheme = colors) {
 
 ## 内容插槽与最小交互尺寸
 
-- **M3 插槽 Local 桥接**：启用 `CouiMaterial3Style` 后，`TopAppBarButton`、搜索表面、`ChipTab` 与 `Fab` 的内容插槽会自动提供 M3 内容 Local，直接放置 M3 `Text`、`Icon` 即可继承颜色与文字样式。
+- **M3 插槽 Local 桥接**：启用 `CouiMaterial3Style` 后，`Button`、`TopAppBarButton`、搜索表面、`ChipTab` 与 `Fab` 的内容插槽会自动提供 M3 内容 Local，直接放置 M3 `Text`、`Icon` 即可继承颜色与文字样式。
   - 组件局部 `TextStyle` 按 M3 `ProvideTextStyle` 顺序与宿主 ambient 样式合并；`CouiTheme` 的完整基线则会替换外层样式。
   - 子 `Text` 的显式颜色/样式、子 `Icon` 的 `tint` 以及内层 Local 始终优先。
   - 未启用 `coui-material3` 却在纯原生插槽中使用 M3 `Text`/`Icon` 时，需由宿主自行桥接 M3 内容 Local。

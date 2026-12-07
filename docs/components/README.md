@@ -39,7 +39,7 @@
 | [锥光进度条](conic-glow-progress-bar.md) | 流体云歌曲进度样式，支持只读展示与播放位置跳转 |
 | [ChipTab](chip-tab.md) | 单选分类标签栏、横向滚动与独立图标动作 |
 | [分段选择器](segmented-control.md) | 胶囊内单选滑块、不等宽标签与拖动回弹 |
-| [按钮](button.md) | `Button` 胶囊文字按钮，支持主/次/透明三档、按压形变、跟手光与 API 34+ 自身背景模糊材质 |
+| [按钮](button.md) | `Button` 胶囊操作按钮，支持文字、图标与自定义内容槽，提供主/次/透明三档、按压形变、跟手光与 API 34+ 自身背景模糊材质 |
 | [输入框](text-field.md) | `TextField` 无边框输入行、`TextFieldSelector` 前置选择器与 `UnderlinedTextField` 焦点下划线输入框 |
 | [消息输入栏](message-input-bar.md) | `MessageInputBar` 消息编辑、操作与底部渐变遮罩 |
 

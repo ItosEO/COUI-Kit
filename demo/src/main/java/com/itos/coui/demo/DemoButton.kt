@@ -7,14 +7,18 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.itos.coui.backdrop.couiBackdrop
 import com.itos.coui.backdrop.rememberCouiBackdrop
@@ -40,6 +45,7 @@ import com.itos.coui.button.Button
 import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.icons.CouiIcons
 import com.itos.coui.layout.Divider
 import com.itos.coui.layout.Footer
 import com.itos.coui.layout.Group
@@ -112,6 +118,10 @@ internal fun ButtonSample(dark: Boolean) {
     val confirmLabel = stringResource(R.string.dialog_confirm)
     val circleLabel = stringResource(R.string.button_single_char)
     val longLabel = stringResource(R.string.button_long_label)
+    val iconAddLabel = stringResource(R.string.button_icon_add)
+    val iconFavoriteLabel = stringResource(R.string.button_icon_favorite)
+    val iconShareLabel = stringResource(R.string.button_icon_share)
+    val iconSettingsLabel = stringResource(R.string.button_icon_settings)
     val warningTextLabel = stringResource(R.string.button_warning_text_label)
     val warningFilledLabel = stringResource(R.string.button_warning_filled_label)
     val transparentWarningLabel = stringResource(R.string.button_transparent_warning_label)
@@ -125,6 +135,9 @@ internal fun ButtonSample(dark: Boolean) {
             primaryLabel = primaryLabel,
             secondaryLabel = secondaryLabel,
             transparentLabel = transparentLabel,
+            iconAddLabel = iconAddLabel,
+            iconFavoriteLabel = iconFavoriteLabel,
+            iconShareLabel = iconShareLabel,
             warningFilledLabel = warningFilledLabel,
             transparentWarningLabel = transparentWarningLabel,
             onButtonClick = { lastClicked = it },
@@ -138,40 +151,44 @@ internal fun ButtonSample(dark: Boolean) {
         ) {
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                text = primaryLabel,
                 onClick = { lastClicked = primaryLabel },
                 enabled = enabled,
                 dark = dark,
                 style = CouiButtonStyle.Primary,
-            )
+            ) {
+                Text(primaryLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                text = secondaryLabel,
                 onClick = { lastClicked = secondaryLabel },
                 enabled = enabled,
                 dark = dark,
                 style = CouiButtonStyle.Secondary,
-            )
+            ) {
+                Text(secondaryLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Button(
                     modifier = Modifier.weight(1f),
-                    text = cancelLabel,
                     onClick = { lastClicked = cancelLabel },
                     enabled = enabled,
                     dark = dark,
                     style = CouiButtonStyle.Secondary,
-                )
+                ) {
+                    Text(cancelLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
                 Button(
                     modifier = Modifier.weight(1f),
-                    text = confirmLabel,
                     onClick = { lastClicked = confirmLabel },
                     enabled = enabled,
                     dark = dark,
                     style = CouiButtonStyle.Primary,
-                )
+                ) {
+                    Text(confirmLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -179,20 +196,100 @@ internal fun ButtonSample(dark: Boolean) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Button(
-                    text = circleLabel,
                     onClick = { lastClicked = circleLabel },
                     enabled = enabled,
                     dark = dark,
                     style = CouiButtonStyle.Secondary,
-                )
+                ) {
+                    Text(circleLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 Button(
                     modifier = Modifier.weight(1f),
-                    text = longLabel,
                     onClick = { lastClicked = longLabel },
                     enabled = enabled,
                     dark = dark,
                     style = CouiButtonStyle.Secondary,
-                )
+                ) {
+                    Text(longLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+
+    Group(title = stringResource(R.string.button_section_icon_slot)) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Button(
+                    onClick = { lastClicked = iconAddLabel },
+                    enabled = enabled,
+                    dark = dark,
+                    style = CouiButtonStyle.Primary,
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Icon(CouiIcons.Filled.Add, contentDescription = iconAddLabel, modifier = Modifier.size(20.dp))
+                }
+                Button(
+                    onClick = { lastClicked = iconFavoriteLabel },
+                    enabled = enabled,
+                    dark = dark,
+                    style = CouiButtonStyle.Secondary,
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Icon(CouiIcons.Filled.Favorite, contentDescription = iconFavoriteLabel, modifier = Modifier.size(20.dp))
+                }
+                Button(
+                    onClick = { lastClicked = iconShareLabel },
+                    enabled = enabled,
+                    dark = dark,
+                    style = CouiButtonStyle.Transparent,
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Icon(CouiIcons.Filled.Share, contentDescription = iconShareLabel, modifier = Modifier.size(20.dp))
+                }
+                Button(
+                    modifier = Modifier.size(width = 60.dp, height = 44.dp),
+                    onClick = { lastClicked = iconSettingsLabel },
+                    enabled = enabled,
+                    dark = dark,
+                    style = CouiButtonStyle.Secondary,
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Icon(CouiIcons.Filled.Setting, contentDescription = iconSettingsLabel, modifier = Modifier.size(20.dp))
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(
+                    modifier = Modifier.weight(1f),
+                    onClick = { lastClicked = iconShareLabel },
+                    enabled = enabled,
+                    dark = dark,
+                    style = CouiButtonStyle.Secondary,
+                ) {
+                    Icon(CouiIcons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(iconShareLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Button(
+                    modifier = Modifier.weight(1f),
+                    onClick = { lastClicked = iconAddLabel },
+                    enabled = enabled,
+                    dark = dark,
+                    style = CouiButtonStyle.Primary,
+                ) {
+                    Icon(CouiIcons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(iconAddLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }
@@ -241,22 +338,24 @@ internal fun ButtonSample(dark: Boolean) {
             }
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                text = customPrimaryLabel,
                 onClick = { lastClicked = customPrimaryLabel },
                 enabled = enabled,
                 dark = dark,
                 style = CouiButtonStyle.Primary,
                 colors = CouiButtonDefaults.primaryColors(customAccent),
-            )
+            ) {
+                Text(customPrimaryLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                text = customSecondaryLabel,
                 onClick = { lastClicked = customSecondaryLabel },
                 enabled = enabled,
                 dark = dark,
                 style = CouiButtonStyle.Secondary,
                 colors = customAccentTextColors,
-            )
+            ) {
+                Text(customSecondaryLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 
@@ -267,39 +366,43 @@ internal fun ButtonSample(dark: Boolean) {
         ) {
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                text = warningTextLabel,
                 onClick = { lastClicked = warningTextLabel },
                 enabled = enabled,
                 dark = dark,
                 style = CouiButtonStyle.Secondary,
                 colors = warningTextColors,
-            )
+            ) {
+                Text(warningTextLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                text = warningFilledLabel,
                 onClick = { lastClicked = warningFilledLabel },
                 enabled = enabled,
                 dark = dark,
                 style = CouiButtonStyle.Primary,
                 colors = CouiButtonDefaults.primaryColors(destructive),
-            )
+            ) {
+                Text(warningFilledLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                text = transparentLabel,
                 onClick = { lastClicked = transparentLabel },
                 enabled = enabled,
                 dark = dark,
                 style = CouiButtonStyle.Transparent,
-            )
+            ) {
+                Text(transparentLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                text = transparentWarningLabel,
                 onClick = { lastClicked = transparentWarningLabel },
                 enabled = enabled,
                 dark = dark,
                 style = CouiButtonStyle.Transparent,
                 colors = transparentWarningColors,
-            )
+            ) {
+                Text(transparentWarningLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 
@@ -317,6 +420,9 @@ private fun ButtonMaterialStage(
     primaryLabel: String,
     secondaryLabel: String,
     transparentLabel: String,
+    iconAddLabel: String,
+    iconFavoriteLabel: String,
+    iconShareLabel: String,
     warningFilledLabel: String,
     transparentWarningLabel: String,
     onButtonClick: (String) -> Unit,
@@ -362,56 +468,99 @@ private fun ButtonMaterialStage(
             ) {
                 Button(
                     modifier = Modifier.weight(1f),
-                    text = secondaryLabel,
                     onClick = { onButtonClick(secondaryLabel) },
                     enabled = enabled,
                     backdrop = activeBackdrop,
                     dark = dark,
                     style = CouiButtonStyle.Secondary,
-                )
+                ) {
+                    Text(secondaryLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
                 Button(
                     modifier = Modifier.weight(1f),
-                    text = primaryLabel,
                     onClick = { onButtonClick(primaryLabel) },
                     enabled = enabled,
                     backdrop = activeBackdrop,
                     dark = dark,
                     style = CouiButtonStyle.Primary,
-                )
+                ) {
+                    Text(primaryLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
             }
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                text = transparentLabel,
                 onClick = { onButtonClick(transparentLabel) },
                 enabled = enabled,
                 backdrop = activeBackdrop,
                 dark = dark,
                 style = CouiButtonStyle.Transparent,
-            )
+            ) {
+                Text(transparentLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Button(
+                    modifier = Modifier.weight(1f),
+                    onClick = { onButtonClick(iconAddLabel) },
+                    enabled = enabled,
+                    backdrop = activeBackdrop,
+                    dark = dark,
+                    style = CouiButtonStyle.Primary,
+                ) {
+                    Icon(CouiIcons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(iconAddLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Button(
+                    onClick = { onButtonClick(iconFavoriteLabel) },
+                    enabled = enabled,
+                    backdrop = activeBackdrop,
+                    dark = dark,
+                    style = CouiButtonStyle.Secondary,
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Icon(CouiIcons.Filled.Favorite, contentDescription = iconFavoriteLabel, modifier = Modifier.size(20.dp))
+                }
+                Button(
+                    onClick = { onButtonClick(iconShareLabel) },
+                    enabled = enabled,
+                    backdrop = activeBackdrop,
+                    dark = dark,
+                    style = CouiButtonStyle.Transparent,
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Icon(CouiIcons.Filled.Share, contentDescription = iconShareLabel, modifier = Modifier.size(20.dp))
+                }
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Button(
                     modifier = Modifier.weight(1f),
-                    text = transparentWarningLabel,
                     onClick = { onButtonClick(transparentWarningLabel) },
                     enabled = enabled,
                     backdrop = activeBackdrop,
                     dark = dark,
                     style = CouiButtonStyle.Transparent,
                     colors = transparentWarningColors,
-                )
+                ) {
+                    Text(transparentWarningLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
                 Button(
                     modifier = Modifier.weight(1f),
-                    text = warningFilledLabel,
                     onClick = { onButtonClick(warningFilledLabel) },
                     enabled = enabled,
                     backdrop = activeBackdrop,
                     dark = dark,
                     style = CouiButtonStyle.Primary,
                     colors = CouiButtonDefaults.primaryColors(destructive),
-                )
+                ) {
+                    Text(warningFilledLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }
