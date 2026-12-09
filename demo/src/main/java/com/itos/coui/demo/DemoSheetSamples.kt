@@ -223,6 +223,12 @@ private fun HalfSheetMoreMenu(
     onToggleBlur: () -> Unit,
     onClose: () -> Unit,
 ) {
+    // 首次点击才装配菜单。此后保留它，以便完成退场并记住本次面板里的选中项。
+    var opened by remember { mutableStateOf(expanded) }
+    if (!opened) {
+        if (!expanded) return
+        SideEffect { opened = true }
+    }
     var selectedItem by remember { mutableIntStateOf(1) }
     Menu(
         expanded = expanded,

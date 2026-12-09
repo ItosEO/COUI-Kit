@@ -1,5 +1,6 @@
 package com.itos.coui.effect
 
+import android.graphics.Paint
 import android.graphics.RuntimeShader
 import androidx.annotation.RequiresApi
 import androidx.compose.ui.geometry.Size
@@ -7,6 +8,28 @@ import androidx.compose.ui.graphics.Color
 
 /** 独立轮廓预设；Button / CircleButton 分别使用胶囊 / 圆形 Drawable，Panel 使用面板预设。 */
 enum class CouiContourStyle { Menu, Dialog, Button, Panel, CircleButton }
+
+/** 固定轮廓在布局或材质变化时更新。每个绘制节点持有独立的画笔和着色器输入快照。 */
+@RequiresApi(33)
+internal class CouiDrawableContour(private val style: CouiContourStyle) {
+    private val input = RuntimeShader("uniform shader contour; half4 main(float2 p) { return contour.eval(p); }")
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = input }
+
+    fun update(size: Size, density: Float, radiusPx: Float, cornerWeight: Float,
+        innerGlowAlpha: Float, lineAlpha: Float, lineWidthPx: Float,
+        bottomRadiusPx: Float = radiusPx, innerGlowScale: Float = 1f) {
+        synchronized(programs) {
+            val program = programs.getOrPut(style) { CouiContour(style = style) }
+            // setInputShader 绑定此刻的 native shader；其他节点更新同一程序不会改写已绑定的 uniform。
+            input.setInputShader("contour", program.shader(size, density, radiusPx, cornerWeight,
+                Color.Transparent, innerGlowAlpha, lineAlpha, 1f, lineWidthPx, bottomRadiusPx, innerGlowScale))
+        }
+    }
+
+    private companion object {
+        val programs = mutableMapOf<CouiContourStyle, CouiContour>()
+    }
+}
 
 /**
  * 在实际半透明表面上绘制轮廓与内晕, 不采样系统 Window 背景。
