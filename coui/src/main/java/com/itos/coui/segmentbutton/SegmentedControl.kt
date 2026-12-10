@@ -1,7 +1,8 @@
 package com.itos.coui.segmentbutton
 
+import android.annotation.SuppressLint
 import android.graphics.Paint
-import androidx.annotation.RequiresApi
+import android.os.Build
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -104,7 +105,8 @@ import kotlin.math.roundToInt
 
 /**
  * 受控胶囊分段选择器。默认在拖过新项目时提交，commitOnRelease 仅在有效 UP 后提交草稿。
- * backdrop 为空时使用普通填色，适合 Group；传入源时使用透明模糊，适合直接放在页面或多色背景上。
+ * backdrop 为空时使用普通填色，适合 Group，支持 API 31+；传入源时使用透明模糊，适合直接放在页面或多色背景上，
+ * 该模式要求 API 34+，低版本抛出 `IllegalStateException`。
  * 源须是不含本控件的不透明 SDR 兄弟背景节点。containerColor 只用于普通填色，indicatorColor 用于两种外观。
  * renderer 仅用于透明模糊，须逐节点独立创建；宿主可在 remember 工厂中捕获构造失败后决定是否进入组件。
  * small 使用 32dp/2dp 紧凑预设；普通预设为 40dp/4dp。
@@ -112,7 +114,7 @@ import kotlin.math.roundToInt
  * 从选中项或移动中的指示器起拖，越过横向阈值后持续持有手势；此前的纵向拖动可由页面接管。
  * themeTint 为透明模糊模式的材质染色基准色（强度由库统一控制，透明关闭；普通填色模式忽略）。
  */
-@RequiresApi(34)
+@SuppressLint("NewApi")
 @Composable
 fun SegmentedControl(
     modifier: Modifier = Modifier,
@@ -130,6 +132,7 @@ fun SegmentedControl(
     renderer: CouiFloatingRenderer? = if (backdrop != null) remember { CouiFloatingRenderer.standalone() } else null,
     themeTint: Color = CouiTheme.materialTintFor(dark),
 ) {
+    check(backdrop == null || Build.VERSION.SDK_INT >= 34) { "分段选择器背景模糊材质要求 Android 14 或更高版本" }
     require(labels.isNotEmpty() && selectedIndex in labels.indices) { "分段标签不能为空，选中下标必须在范围内" }
     require(backdrop == null || renderer != null) { "透明模糊需要独立的单主体 renderer" }
     val density = LocalDensity.current
@@ -385,8 +388,8 @@ private class SegmentIndicatorDrawing {
     }
 }
 
-/** 原厂指示器的专属径向投影；轮廓仍复用公共 Drawable 后端。 */
-@RequiresApi(33)
+/** 原厂指示器的专属径向投影；轮廓仍复用公共 Drawable 后端。contour 仅在 API 34+ 的透明模糊模式传入。 */
+@SuppressLint("NewApi")
 private fun DrawScope.drawSegmentIndicator(rect: Rect, containerHeight: Float, shape: CouiShape,
     drawing: SegmentIndicatorDrawing, contour: CouiContour?, paint: Paint, dark: Boolean, color: Color) {
     if (rect.width <= 0f || rect.height <= 0f) return
