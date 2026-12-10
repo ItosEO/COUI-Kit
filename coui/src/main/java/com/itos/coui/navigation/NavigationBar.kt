@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
-import com.itos.coui.theme.CouiIcon as Icon
 import com.itos.coui.theme.CouiText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -83,6 +82,7 @@ import com.itos.coui.effect.couiFabFeedback
 import com.itos.coui.effect.couiFloatingSurfaces
 import com.itos.coui.effect.couiNavigationFeedback
 import com.itos.coui.effect.rememberCouiSpotlight
+import com.itos.coui.icon.Icon
 import com.itos.coui.input.isCouiTouchCancelled
 import com.itos.coui.motion.CouiPressMotion
 import com.itos.coui.motion.CouiTouchMotion
@@ -464,9 +464,9 @@ private fun NavigationActionNode(
                 )
             } else Modifier
             Icon(
+                modifier = Modifier.fillMaxSize().then(click).padding(16.dp),
                 imageVector = action.icon,
                 contentDescription = if (interactive) action.contentDescription else null,
-                modifier = Modifier.fillMaxSize().then(click).padding(16.dp),
                 tint = style.contentColor,
             )
         }

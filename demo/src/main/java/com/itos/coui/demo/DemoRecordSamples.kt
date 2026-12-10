@@ -6,7 +6,6 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FilterAlt
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.onSizeChanged
@@ -59,6 +58,7 @@ import androidx.core.graphics.drawable.toBitmap
 import com.itos.coui.dialog.Dialog
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.effect.CouiMetaballRenderer
+import com.itos.coui.icon.Icon
 import kotlinx.coroutines.launch
 
 private data class DemoRecord(
@@ -153,8 +153,8 @@ private fun RecordSample(record: DemoRecord, icon: ImageBitmap, isLastViewed: Bo
     }) {
         Row(Modifier.fillMaxWidth().padding(bottom = bottomSpacing),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Image(bitmap = icon, contentDescription = stringResource(R.string.app_name),
-                modifier = Modifier.size(44.dp).alpha(iconAlpha.value).clip(DemoShapes.item))
+            Icon(modifier = Modifier.size(44.dp).alpha(iconAlpha.value).clip(DemoShapes.item), bitmap = icon,
+                contentDescription = stringResource(R.string.app_name), tint = Color.Unspecified)
             Box(Modifier.weight(1f)) {
                 DemoRecordSwipeRow(
                     backgroundRenderer = renderers.first,
@@ -200,9 +200,8 @@ private fun RecordHistoryContent(modifier: Modifier = Modifier, record: DemoReco
         verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            if (record.hasSegmentFilter) Icon(Icons.Outlined.FilterAlt,
-                contentDescription = stringResource(R.string.record_filtered), tint = colors.primary,
-                modifier = Modifier.size(14.dp))
+            if (record.hasSegmentFilter) Icon(modifier = Modifier.size(14.dp), imageVector = Icons.Outlined.FilterAlt,
+                contentDescription = stringResource(R.string.record_filtered), tint = colors.primary)
             Text(stringResource(R.string.app_name), Modifier.weight(1f),
                 style = MaterialTheme.typography.titleSmall.copy(fontSize = 12.sp, lineHeight = 14.sp),
                 fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = colors.onSurface)

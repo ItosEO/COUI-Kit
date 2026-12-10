@@ -1,6 +1,5 @@
 package com.itos.coui.demo
 
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,6 +16,7 @@ import com.itos.coui.dialog.CouiDialogActionStyle
 import com.itos.coui.dialog.CouiSingleChoiceItem
 import com.itos.coui.dialog.LoadingDialog
 import com.itos.coui.dialog.SingleChoiceDialog
+import com.itos.coui.icon.Icon
 import com.itos.coui.icons.CouiIcons
 import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.layout.*
@@ -83,15 +83,15 @@ internal fun DialogSample(dark: Boolean, onToggleTheme: (() -> Unit)? = null) {
                 title = stringResource(R.string.dialog_usb_title),
                 items = listOf(
                     CouiSingleChoiceItem(R.string.dialog_usb_charge, stringResource(R.string.dialog_usb_charge),
-                        icon = { Icon(CouiIcons.Filled.Battery, contentDescription = null) }),
+                        icon = { Icon(imageVector = CouiIcons.Filled.Battery, contentDescription = null) }),
                     CouiSingleChoiceItem(R.string.dialog_usb_files, stringResource(R.string.dialog_usb_files),
-                        icon = { Icon(CouiIcons.Filled.Transfer, contentDescription = null) }),
+                        icon = { Icon(imageVector = CouiIcons.Filled.Transfer, contentDescription = null) }),
                     CouiSingleChoiceItem(R.string.dialog_usb_photos, stringResource(R.string.dialog_usb_photos),
-                        icon = { Icon(CouiIcons.Outlined.Photo, contentDescription = null) }),
+                        icon = { Icon(imageVector = CouiIcons.Outlined.Photo, contentDescription = null) }),
                     CouiSingleChoiceItem(R.string.dialog_usb_tethering, stringResource(R.string.dialog_usb_tethering),
-                        icon = { Icon(CouiIcons.Filled.Wifi, contentDescription = null) }),
+                        icon = { Icon(imageVector = CouiIcons.Filled.Wifi, contentDescription = null) }),
                     CouiSingleChoiceItem(R.string.dialog_usb_midi, stringResource(R.string.dialog_usb_midi),
-                        icon = { Icon(CouiIcons.Filled.Volume, contentDescription = null) }),
+                        icon = { Icon(imageVector = CouiIcons.Filled.Volume, contentDescription = null) }),
                 ),
                 selectedValue = usbMode,
                 onItemSelected = { mode ->

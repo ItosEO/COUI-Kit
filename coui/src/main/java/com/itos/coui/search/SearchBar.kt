@@ -19,7 +19,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import com.itos.coui.theme.CouiIcon as Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -73,6 +72,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.inset
 import com.itos.coui.effect.couiFloatingPair
 import com.itos.coui.effect.couiToolbarFeedback
+import com.itos.coui.icon.Icon
 import com.itos.coui.input.CouiSearchRelocationBoundary
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.motion.rememberCouiPressMotion

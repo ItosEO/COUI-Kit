@@ -139,7 +139,7 @@ fun rememberToolbarStyle(
 
 ## 添加操作与显隐动画
 
-将操作放进 `TopAppBarButtonGroup`；需要切换操作按钮的显隐并保留外围投影时，用 `TopAppBarActionVisibility` 包裹按钮（按钮要求 **API 34+**）：
+将操作放进 `TopAppBarButtonGroup`。需要切换操作按钮的显隐并保留外围投影时，用 `TopAppBarActionVisibility` 包裹按钮（按钮要求 **API 34+**）。示例使用核心的 `com.itos.coui.icon.Icon`，设置矢量 `Icons.Default.Settings` 来自 `androidx.compose.material:material-icons-core`：
 
 ~~~kotlin
 @RequiresApi(34)
@@ -157,7 +157,7 @@ fun ToolbarActionsGroupExample(
     TopAppBarButtonGroup(modifier = modifier) {
         TopAppBarActionVisibility(visible = actionsVisible) {
             TopAppBarButton(onClick = onSettings, style = style) {
-                Icon(Icons.Default.Settings, contentDescription = settingsLabel)
+                Icon(imageVector = Icons.Default.Settings, contentDescription = settingsLabel)
             }
         }
         TopAppBarButton(onClick = onReset, text = true, enabled = canReset, style = style) {
@@ -170,7 +170,7 @@ fun ToolbarActionsGroupExample(
 - **图标与文字模式**：`text = false`（默认）渲染 `40.dp` 圆形按钮；`text = true` 渲染最小宽度 `60.dp`、高度 `40.dp` 的胶囊文字按钮。
 - **禁用行为**：`enabled = false` 会禁用点击并将内容透明度降至 `0.38f`，不会隐藏按钮。
 - **原位淡化 vs 横向收放**：`TopAppBarActionVisibility` 默认 `animateSize = true`（水平展开/收起配合淡入淡出）；设为 `false` 时保留占位并原位淡化。
-- **M3 插槽兼容**：在 M3 适配下，槽位会自动提供 Material 3 `LocalContentColor` / `LocalTextStyle`；纯 Compose 核心不附带 Material 3 桥接或图标依赖，详见[外观指南](../guide/appearance.md#内容插槽与最小交互尺寸)。
+- **内容色与 M3 插槽兼容**：槽位内的 [COUI `Icon`](icons.md#基本显示) 自动继承按钮内容色与禁用透明度；启用 M3 适配后，槽位同时提供 Material 3 `LocalContentColor` / `LocalTextStyle`。纯 Compose 核心不附带 Material 3 桥接或 Material Icons 依赖，详见[外观指南](../guide/appearance.md#内容插槽与最小交互尺寸)。
 
 ## 顶栏搜索
 

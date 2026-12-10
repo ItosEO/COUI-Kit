@@ -22,7 +22,7 @@ Application 初始化 CouiMaterial3Style；局部 CouiTheme 切换原生外观�
 
 图标表登记 27 个 Settings、Tips 和 Clock 资源入口及实际调用链。SearchField 与 Search 来自不同资源；Tips 的分类和精选保留普通/选中态。Demo 的预设使用个性化图标，由底栏表达选择。颜色、点击热区和无障碍说明归消费者，几何保存在不可变 ImageVector 中。
 
-转换范围包括路径、分组、裁剪、描边、alpha 和所记录的 RTL 选择。导航 alpha 由底栏统一控制。原始 XML/APK 哈希及转换范围由 [ICON_SOURCES](../../../../coui/ICON_SOURCES.md)维护，Demo 用途见[图标分配](../../../../demo/ICON_SOURCES.md)；来源 App 的调用证据不代表 Demo 是同一官方页面。
+转换范围包括路径、分组、裁剪、描边、alpha 和所记录的 RTL 选择。导航 alpha 由底栏统一控制。原始 XML/APK 哈希及转换范围由 [ICON_SOURCES](../../../../coui/ICON_SOURCES.md)维护，Demo 用途见[图标分配](../../../../coui/ICON_SOURCES.md)；来源 App 的调用证据不代表 Demo 是同一官方页面。
 
 源码不包含原 APK、全量提取素材、预览图、本机路径或密钥。第三方权利不改标为 MPL。来源表是研究记录，目标材料的复核缺口见[输入连续性记录](../bug-fix/2026-11-03-page-input-continuity.md#consequences)。
 

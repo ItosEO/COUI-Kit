@@ -61,8 +61,8 @@ fun BasicBottomSheetExample(
 
 ## 顶部操作按钮与标题
 
-- **两侧按钮（`CouiSheetButton`）**：`leadingButton` 与 `trailingButton` 随布局方向（LTR / RTL）自动镜像。`label`（文字按钮，最多两行省略）与 `icon`（圆形图标按钮）必须**二选一**；使用 `icon` 时请在内部图标上设置无障碍 `contentDescription`。可通过 `enabled` 控制按钮是否可点击。
-- **居中标题（`titleContent`）**：可放置任意 Composable；使用 `Text(..., kind = CouiTextKind.SheetTitle)` 时默认居中、单行省略，并自动具备无障碍标题语义。两侧按钮按较宽一侧等量避让，使标题保持视觉居中。三个顶部槽位均可省略；全部省略时不占用顶部栏高度。
+- **两侧按钮（`CouiSheetButton`）**：`leadingButton` 与 `trailingButton` 随布局方向（LTR / RTL）自动镜像。`label`（文字按钮，最多两行省略）与 `icon`（圆形图标按钮）必须**二选一**；使用 `icon` 时请在内部图标上设置无障碍 `contentDescription`，槽位内的 [COUI `Icon`](icons.md#基本显示)（以及启用 M3 适配时的 Material 3 `Icon`）省略 `tint` 自动继承按钮内容色与禁用透明度，传 `tint = Color.Unspecified` 保留原色。可通过 `enabled` 控制按钮是否可点击。
+- **居中标题（`titleContent`）**：可放置任意 Composable；使用 `Text(text = ..., kind = CouiTextKind.SheetTitle)` 时默认居中、单行省略，并自动具备无障碍标题语义。两侧按钮按较宽一侧等量避让，使标题保持视觉居中。三个顶部槽位均可省略；全部省略时不占用顶部栏高度。
 - **确认与菜单**：若取消按钮也需要关闭确认，可将同一个确认回调传给 `onDismissRequest` 和取消按钮的 `onClick`。把 [Menu](menu.md) 放入 `CouiSheetButton.popupContent`，菜单会以整个按钮为锚点固定弹出。
 
 ## 使用背景材质

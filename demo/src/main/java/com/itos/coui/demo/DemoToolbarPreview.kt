@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -13,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.itos.coui.icon.Icon
 import com.itos.coui.icons.CouiIcons
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.Divider
@@ -45,7 +45,8 @@ internal fun ToolbarPreviewList(query: String) {
                     Box(Modifier.size(CouiPageDefaults.iconSize)
                         .background(color.copy(alpha = .16f), if (index % 2 == 0) DemoShapes.capsule else DemoShapes.checkbox),
                         contentAlignment = Alignment.Center) {
-                        Icon(icons[index], null, Modifier.size(18.dp), tint = Color.Unspecified)
+                        Icon(modifier = Modifier.size(18.dp), imageVector = icons[index],
+                            contentDescription = null, tint = Color.Unspecified)
                     }
                 })
             if (position < matches.lastIndex) Divider(startIndent =

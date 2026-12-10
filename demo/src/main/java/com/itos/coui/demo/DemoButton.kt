@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,6 +44,7 @@ import com.itos.coui.button.Button
 import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.icon.Icon
 import com.itos.coui.icons.CouiIcons
 import com.itos.coui.layout.Divider
 import com.itos.coui.layout.Footer
@@ -233,7 +233,7 @@ internal fun ButtonSample(dark: Boolean) {
                     style = CouiButtonStyle.Primary,
                     contentPadding = PaddingValues(0.dp),
                 ) {
-                    Icon(CouiIcons.Filled.Add, contentDescription = iconAddLabel, modifier = Modifier.size(20.dp))
+                    Icon(modifier = Modifier.size(20.dp), imageVector = CouiIcons.Filled.Add, contentDescription = iconAddLabel)
                 }
                 Button(
                     onClick = { lastClicked = iconFavoriteLabel },
@@ -242,7 +242,7 @@ internal fun ButtonSample(dark: Boolean) {
                     style = CouiButtonStyle.Secondary,
                     contentPadding = PaddingValues(0.dp),
                 ) {
-                    Icon(CouiIcons.Filled.Favorite, contentDescription = iconFavoriteLabel, modifier = Modifier.size(20.dp))
+                    Icon(modifier = Modifier.size(20.dp), imageVector = CouiIcons.Filled.Favorite, contentDescription = iconFavoriteLabel)
                 }
                 Button(
                     onClick = { lastClicked = iconShareLabel },
@@ -251,7 +251,7 @@ internal fun ButtonSample(dark: Boolean) {
                     style = CouiButtonStyle.Transparent,
                     contentPadding = PaddingValues(0.dp),
                 ) {
-                    Icon(CouiIcons.Filled.Share, contentDescription = iconShareLabel, modifier = Modifier.size(20.dp))
+                    Icon(modifier = Modifier.size(20.dp), imageVector = CouiIcons.Filled.Share, contentDescription = iconShareLabel)
                 }
                 Button(
                     modifier = Modifier.size(width = 60.dp, height = 44.dp),
@@ -261,7 +261,7 @@ internal fun ButtonSample(dark: Boolean) {
                     style = CouiButtonStyle.Secondary,
                     contentPadding = PaddingValues(0.dp),
                 ) {
-                    Icon(CouiIcons.Filled.Setting, contentDescription = iconSettingsLabel, modifier = Modifier.size(20.dp))
+                    Icon(modifier = Modifier.size(20.dp), imageVector = CouiIcons.Filled.Setting, contentDescription = iconSettingsLabel)
                 }
             }
             Row(
@@ -275,7 +275,7 @@ internal fun ButtonSample(dark: Boolean) {
                     dark = dark,
                     style = CouiButtonStyle.Secondary,
                 ) {
-                    Icon(CouiIcons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(modifier = Modifier.size(18.dp), imageVector = CouiIcons.Filled.Share, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text(iconShareLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -286,7 +286,7 @@ internal fun ButtonSample(dark: Boolean) {
                     dark = dark,
                     style = CouiButtonStyle.Primary,
                 ) {
-                    Icon(CouiIcons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(modifier = Modifier.size(18.dp), imageVector = CouiIcons.Filled.Add, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text(iconAddLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -510,7 +510,7 @@ private fun ButtonMaterialStage(
                     dark = dark,
                     style = CouiButtonStyle.Primary,
                 ) {
-                    Icon(CouiIcons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(modifier = Modifier.size(18.dp), imageVector = CouiIcons.Filled.Add, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text(iconAddLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -522,7 +522,7 @@ private fun ButtonMaterialStage(
                     style = CouiButtonStyle.Secondary,
                     contentPadding = PaddingValues(0.dp),
                 ) {
-                    Icon(CouiIcons.Filled.Favorite, contentDescription = iconFavoriteLabel, modifier = Modifier.size(20.dp))
+                    Icon(modifier = Modifier.size(20.dp), imageVector = CouiIcons.Filled.Favorite, contentDescription = iconFavoriteLabel)
                 }
                 Button(
                     onClick = { onButtonClick(iconShareLabel) },
@@ -532,7 +532,7 @@ private fun ButtonMaterialStage(
                     style = CouiButtonStyle.Transparent,
                     contentPadding = PaddingValues(0.dp),
                 ) {
-                    Icon(CouiIcons.Filled.Share, contentDescription = iconShareLabel, modifier = Modifier.size(20.dp))
+                    Icon(modifier = Modifier.size(20.dp), imageVector = CouiIcons.Filled.Share, contentDescription = iconShareLabel)
                 }
             }
             Row(

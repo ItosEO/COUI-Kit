@@ -37,7 +37,7 @@ fun CategoryChipTabExample(
 
 ## 添加前置独立动作（`leadingAction`）
 
-通过 `leadingAction` 配合 `ChipTabButton` 可在分类列表前放置独立图标按钮（例如打开分类管理菜单）：
+通过 `leadingAction` 配合 `ChipTabButton` 可在分类列表前放置独立图标按钮，例如打开分类管理菜单。示例使用核心的 `com.itos.coui.icon.Icon`，菜单矢量 `Icons.Default.Menu` 来自 `androidx.compose.material:material-icons-core`：
 
 ~~~kotlin
 @RequiresApi(34)
@@ -64,7 +64,7 @@ fun CategoryChipTabWithActionExample(
                 contentDescription = categoriesLabel,
                 backdrop = backdrop,
             ) {
-                Icon(Icons.Default.Menu, contentDescription = null)
+                Icon(imageVector = Icons.Default.Menu, contentDescription = null)
             }
         },
         leadingActionVisible = categoriesVisible,
@@ -73,7 +73,7 @@ fun CategoryChipTabWithActionExample(
 ~~~
 
 - **退场动画保持内容**：`leadingAction` 位于单选组之外。需要显隐动画时，请**保留 `leadingAction` lambda 内容，仅切换 `leadingActionVisible`**。
-- **内容色继承**：`ChipTabButton` 会向下提供适配当前明暗模式与启用态的内容色，示例中的 Material 3 `Icon` 可直接继承（使用示例中的图标需宿主声明 Material 3 图标依赖；若传入图标自身显式设置了 `tint`，以显式颜色优先）。
+- **内容色继承**：`ChipTabButton` 提供适配当前明暗模式与启用态的内容色。[COUI `Icon`](icons.md#基本显示) 默认继承该颜色，显式 `tint` 可覆盖。启用 [Material 3 适配](../guide/appearance.md#内容插槽与最小交互尺寸)后，槽位中的 Material 3 `Icon` 也可直接继承。
 
 ## 参数速查
 

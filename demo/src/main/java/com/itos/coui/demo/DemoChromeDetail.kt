@@ -4,7 +4,6 @@ import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -25,6 +24,7 @@ import com.itos.coui.effect.LocalCouiContourGlowEnabled
 import com.itos.coui.floatingactionbutton.CouiFabColor
 import com.itos.coui.floatingactionbutton.CouiFabDefaults
 import com.itos.coui.floatingactionbutton.Fab
+import com.itos.coui.icon.Icon
 import com.itos.coui.icons.CouiIcons
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.Divider
@@ -140,7 +140,8 @@ internal fun FabSampleButton(modifier: Modifier = Modifier, dark: Boolean, prese
                 material = CouiFabDefaults.material(color, dark),
                 shadow = CouiFabDefaults.shadow(color, LocalDensity.current.density,
                     LocalCouiContourGlowEnabled.current)) {
-                Icon(CouiIcons.Filled.Add, stringResource(R.string.catalog_fab), Modifier.size(24.dp))
+                Icon(modifier = Modifier.size(24.dp), imageVector = CouiIcons.Filled.Add,
+                    contentDescription = stringResource(R.string.catalog_fab))
             }
         }
         rendering.exceptionOrNull()?.let { error ->

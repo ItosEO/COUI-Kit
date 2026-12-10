@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import com.itos.coui.scroll.couiVerticalScroll
 import com.itos.coui.scroll.CouiOverscrollEffect
 import com.itos.coui.scroll.rememberCouiOverscrollEffect
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -31,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.itos.coui.effect.couiButtonFeedback
+import com.itos.coui.icon.Icon
 import com.itos.coui.shape.CouiShape
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.rememberCouiTextStyle
@@ -87,7 +87,8 @@ internal fun DemoSettingsPage(
                             material = { CouiTopAppBarButtonDefaults.systemMaterial(dark, it) },
                             shadow = { CouiTopAppBarButtonDefaults.shadow(dark, it, density, contour, alphaScale = 1f) },
                         ), themeTint = CouiTheme.materialTintFor(dark)) {
-                            Icon(CouiIcons.Filled.Back, backDescription, Modifier.size(24.dp))
+                            Icon(modifier = Modifier.size(24.dp), imageVector = CouiIcons.Filled.Back,
+                                contentDescription = backDescription)
                         }
                     } else Box(Modifier.size(48.dp).clip(CouiShape(24.dp, 2f))
                         .couiButtonFeedback(dark, source, true)

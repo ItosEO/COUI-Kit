@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Alignment
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,8 +27,8 @@ import com.itos.coui.layout.Divider
 import com.itos.coui.chip.ChipTabButton
 import com.itos.coui.chip.CouiChipTabItem
 import com.itos.coui.chip.ChipTabRow
-import com.itos.coui.theme.LocalCouiContentColor
 import com.itos.coui.effect.CouiFloatingRenderer
+import com.itos.coui.icon.Icon
 import com.itos.coui.menu.Menu
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.menu.couiMenuAnchor
@@ -96,7 +95,7 @@ private fun ChipTabMaterialSample(dark: Boolean) {
                         onClick = { anchor.open { categoriesOpen = true } },
                         contentDescription = stringResource(R.string.chip_categories), backdrop = backdrop,
                         dark = dark, enabled = enabled && showIconButton, renderer = buttonRenderer) {
-                        Icon(DemoIcons.Tune, null, tint = LocalCouiContentColor.current)
+                        Icon(imageVector = DemoIcons.Tune, contentDescription = null)
                     }
                     Menu(expanded = categoriesOpen, onDismissRequest = { categoriesOpen = false },
                         anchor = anchor, style = demoMenuStyle(dark), headerText = stringResource(R.string.chip_categories),

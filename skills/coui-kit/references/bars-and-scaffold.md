@@ -2,7 +2,7 @@
 
 ## Scaffold
 
-将顶栏、底栏、FAB 放入 COUI `Scaffold` 槽位即可自动采样正文；容器须有界宽高。
+将顶栏、底栏、FAB 放入 COUI `Scaffold` 槽位即可自动采样正文；容器须有界宽高：
 
 ```kotlin
 Scaffold(topBar = { TopAppBar(title = title) }, containerColor = CouiPageDefaults.themeColors().background) { padding ->
@@ -34,7 +34,7 @@ androidx.compose.material3.Scaffold(topBar = { TopAppBar(title = title, backdrop
 
 ## 折叠顶栏
 
-`LargeTopAppBar` 折叠大标题（`expandedHeight > collapsedHeight > 0.dp`）；大标题带常驻搜索改用 `CollapsingTopAppBar`。
+`LargeTopAppBar` 折叠大标题（`expandedHeight > collapsedHeight > 0.dp`）；大标题带常驻搜索改用 `CollapsingTopAppBar`：
 
 ```kotlin
 val list = rememberLazyListState()
@@ -94,24 +94,24 @@ NavigationBar(
 
 ## FloatingToolbar
 
-**API 34+**。编辑页底部的悬浮操作放入 COUI `Scaffold.bottomBar`，勿外叠 `navigationBarsPadding()`（组件内置 `WindowInsets.tappableElement` 横向/底部安全区及悬浮边距，收起整栏时保留占位；IME 避让由宿主页处理）。调用 `FloatingToolbar(items = actions, onItemClick = onAction, visible = showBar)`，各项使用稳定的 `CouiFloatingToolbarItem.value`，可通过顶层 `dark`、`style` 与 `themeTint`（同步作用于“更多”菜单）定制外观。[悬浮操作栏](../../../docs/components/floating-toolbar.md)
+**API 34+**。编辑页底部的悬浮操作放入 COUI `Scaffold.bottomBar`，勿外叠 `navigationBarsPadding()`（组件内置 `WindowInsets.tappableElement` 横向/底部安全区及悬浮边距，收起整栏时保留占位；IME 避让由宿主页处理）。调用 `FloatingToolbar(items = actions, onItemClick = onAction, visible = showBar)`，各项使用稳定的 `CouiFloatingToolbarItem.value`，可通过顶层 `dark`、`style` 与 `themeTint`（同步作用于“更多”菜单）定制外观。详见[悬浮操作栏](https://github.com/ItosEO/COUI-Kit/blob/main/docs/components/floating-toolbar.md)。
 
 ## Fab
 
-**API 34+**。放 `Scaffold.floatingActionButton`；默认强调色省略 `material`/`shadow`。指定颜色时须用同一 `color` 配对传入：
+**API 34+**。放 `Scaffold.floatingActionButton`，默认强调色省略 `material` 和 `shadow`；指定颜色时用同一 `color` 配对传入（示例图标使用核心 `com.itos.coui.icon.Icon` 与可选 `CouiIcons`）：
 
 ```kotlin
 val dark = CouiTheme.isDark; val c = CouiFabDefaults.containerColor(CouiFabColor.Notes, dark)
 Fab(onClick = onAdd, material = CouiFabDefaults.material(c, dark),
     shadow = CouiFabDefaults.shadow(c, LocalDensity.current.density, LocalCouiContourGlowEnabled.current)) {
-    Icon(CouiIcons.Filled.Add, contentDescription = addDesc)
+    Icon(imageVector = CouiIcons.Filled.Add, contentDescription = addDesc)
 }
 ```
 
 ### 避坑
 
 - **相邻多 `Fab` 互擦投影**：必传 `foregroundComposition = true` 并用不含按钮的不透明 SDR 正文源。
-- 默认内容色为白色，去掉子 M3 `Icon` 的显式 `tint`；禁止多按钮共享 `renderer`。
+- 默认内容色在日夜均为不透明白色，COUI `Icon`（及启用 M3 适配后的 M3 `Icon`）省略 `tint` 即可继承；传 `contentColor = Color.Unspecified` 继承外部内容色；每个按钮须使用独立的 `renderer`。
 
 ## TopAppBarSearch 与 SearchBar
 

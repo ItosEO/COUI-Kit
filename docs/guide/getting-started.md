@@ -35,7 +35,7 @@
    }
    ~~~
 
-   需要自动跟随宿主 `MaterialTheme` 时，可改为引入同版本的 `io.github.itoseo:coui-material3:<version>`，详见[接入 Material 3](../../README.md#接入-material-3)；需要 `CouiIcons` 时可额外添加同版本的 `io.github.itoseo:coui-icons:<version>`，见[图标用法](../components/icons.md)。
+   需要自动跟随宿主 `MaterialTheme` 时，可改为引入同版本的 `io.github.itoseo:coui-material3:<version>`，详见[接入 Material 3](../../README.md#接入-material-3)。`Icon` 由核心模块提供，需要 `CouiIcons` 预置图形时额外添加同版本的 `io.github.itoseo:coui-icons:<version>`。用法见[图标](../components/icons.md)。
 
 ### JitPack
 
@@ -52,7 +52,7 @@ maven {
 
 ~~~kotlin
 implementation("com.github.itoseo.coui-kit:coui:<version>")
-// 按需加入 Material 3 适配和图标
+// 按需加入 Material 3 适配和预置图标
 // implementation("com.github.itoseo.coui-kit:coui-material3:<version>")
 // implementation("com.github.itoseo.coui-kit:coui-icons:<version>")
 ~~~

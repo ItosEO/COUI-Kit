@@ -25,7 +25,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -68,6 +67,7 @@ import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.InputDialog
 import com.itos.coui.effect.CouiFloatingRenderer
 import com.itos.coui.effect.couiButtonFeedback
+import com.itos.coui.icon.Icon
 import com.itos.coui.icons.CouiIcons
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.Divider
@@ -262,9 +262,9 @@ private fun FilledTextFieldTab(dark: Boolean) {
                 placeholder = stringResource(R.string.text_field_location),
                 trailing = {
                     Icon(
+                        modifier = Modifier.size(CouiPageDefaults.iconSize),
                         imageVector = CouiIcons.Filled.Location,
                         contentDescription = null,
-                        modifier = Modifier.size(CouiPageDefaults.iconSize),
                         tint = colors.text,
                     )
                 },
@@ -307,9 +307,9 @@ private fun FilledTextFieldTab(dark: Boolean) {
                 placeholder = stringResource(R.string.text_field_note_hint),
                 leading = {
                     Icon(
+                        modifier = Modifier.size(CouiPageDefaults.iconSize),
                         imageVector = CouiIcons.Filled.BookOpen,
                         contentDescription = null,
-                        modifier = Modifier.size(CouiPageDefaults.iconSize),
                         tint = colors.text,
                     )
                 },
@@ -501,9 +501,9 @@ private fun ContactNameCard(dark: Boolean, colors: CouiTextFieldColors) {
                 ),
                 leading = {
                     Icon(
+                        modifier = Modifier.size(CouiPageDefaults.iconSize),
                         imageVector = CouiIcons.Filled.UserCircle,
                         contentDescription = null,
-                        modifier = Modifier.size(CouiPageDefaults.iconSize),
                         tint = colors.text,
                     )
                 },
@@ -652,9 +652,9 @@ private fun ContactPhoneCard(dark: Boolean, colors: CouiTextFieldColors, deleteC
                         leading = {
                             if (index == 0) {
                                 Icon(
+                                    modifier = Modifier.size(CouiPageDefaults.iconSize),
                                     imageVector = CouiIcons.Filled.Call,
                                     contentDescription = null,
-                                    modifier = Modifier.size(CouiPageDefaults.iconSize),
                                     tint = colors.text,
                                 )
                             } else {
@@ -1082,9 +1082,9 @@ private fun UnderlinedTextFieldTab(dark: Boolean) {
                     placeholder = stringResource(R.string.text_field_underlined_clearable_hint),
                     leading = {
                         Icon(
+                            modifier = Modifier.size(CouiPageDefaults.iconSize),
                             imageVector = CouiIcons.Filled.UserCircle,
                             contentDescription = null,
-                            modifier = Modifier.size(CouiPageDefaults.iconSize),
                             tint = baseColors.text,
                         )
                     },
@@ -1177,11 +1177,11 @@ private fun PasswordVisibilityButton(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
+                modifier = Modifier.size(20.dp),
                 imageVector = if (visible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                 contentDescription = stringResource(
                     if (visible) R.string.text_field_password_hide else R.string.text_field_password_show,
                 ),
-                modifier = Modifier.size(20.dp),
                 tint = tint,
             )
         }

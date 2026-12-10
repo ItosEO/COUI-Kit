@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -20,6 +19,7 @@ import com.itos.coui.checkbox.Checkbox
 import com.itos.coui.checkbox.CouiCheckboxDefaults
 import com.itos.coui.radiobutton.RadioButton
 import com.itos.coui.effect.couiButtonFeedback
+import com.itos.coui.icon.Icon
 import com.itos.coui.switch.Switch
 import com.itos.coui.text.Text
 import com.itos.coui.text.CouiTextKind
@@ -148,5 +148,5 @@ internal fun DemoPreferenceRow(modifier: Modifier, title: String, summary: Strin
 @Composable
 internal fun DemoSettingsArrow(modifier: Modifier, back: Boolean, color: Color) {
     val icon = if (back) CouiIcons.Filled.Back else CouiIcons.Filled.Next
-    Icon(icon, null, modifier, tint = color)
+    Icon(modifier = modifier, imageVector = icon, contentDescription = null, tint = color)
 }

@@ -57,10 +57,10 @@ import com.itos.coui.theme.ProvideCouiContent
 /**
  * 可在页面中直接使用的 COUI 胶囊操作按钮，点击时调用 [onClick]。
  * 复用项目平滑胶囊（等宽高呈正圆）、按压形变、轮廓光与跟手光；内容槽 [content] 位于居中对齐的 `RowScope` 中，
- * 自动提供当前启用/禁用态内容色与 [CouiButtonDefaults.textStyle] 按钮排版（启用 Material 3 适配时可直接放置
- * Material 3 `Text`/`Icon`；纯原生主题可使用 `com.itos.coui.text.Text(..., kind = CouiTextKind.Button)` 或读取
- * `LocalCouiContentColor`/`LocalCouiTextStyle`）。纯图标按钮请为内部图标提供无障碍描述，并可传
- * `contentPadding = PaddingValues(0.dp)` 以保持等宽高正圆且不挤压图标。
+ * 自动提供当前启用/禁用态内容色与 [CouiButtonDefaults.textStyle] 按钮排版（原生与 Material 3 主题均可直接放置
+ * `com.itos.coui.icon.Icon`，文字可使用 `com.itos.coui.text.Text(text = ..., kind = CouiTextKind.Button)` 或读取
+ * `LocalCouiContentColor`/`LocalCouiTextStyle`；启用 Material 3 适配时也可直接放置 Material 3 `Text`/`Icon`）。
+ * 纯图标按钮请为内部图标提供无障碍描述，并可传 `contentPadding = PaddingValues(0.dp)` 以保持等宽高正圆且不挤压图标。
  *
  * 拖动位移越过系统触摸阈值后，按钮会主动接管移动以完成形变并阻止父级页面跟随滚动，同时取消本次点击；
  * 阈值内的轻触正常触发 [onClick]，按钮外空白区域仍可正常滚动页面。
@@ -122,7 +122,7 @@ fun Button(
  * [text] 不能为空白，否则在入口抛出 `IllegalArgumentException`。
  */
 @Deprecated(
-    message = "请改用带尾随 content 槽位的 Button；纯文字可在槽位中使用 com.itos.coui.text.Text(..., kind = CouiTextKind.Button) 或 Material 3 Text。",
+    message = "请改用带尾随 content 槽位的 Button；纯文字可在槽位中使用 com.itos.coui.text.Text(text = ..., kind = CouiTextKind.Button) 或 Material 3 Text。",
 )
 @Composable
 fun Button(

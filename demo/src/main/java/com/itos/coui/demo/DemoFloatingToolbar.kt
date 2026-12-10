@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,9 +26,11 @@ import com.itos.coui.dialog.Dialog
 import com.itos.coui.effect.CouiFloatingRenderer
 import com.itos.coui.floatingtoolbar.CouiFloatingToolbarItem
 import com.itos.coui.floatingtoolbar.FloatingToolbar
+import com.itos.coui.icon.Icon
 import com.itos.coui.icons.CouiIcons
 import com.itos.coui.layout.Divider
 import com.itos.coui.layout.Group
+import com.itos.coui.theme.CouiTheme
 
 /** 操作栏只关心「一排同级操作」；数量、宽度和图标配色都由调用方决定。 */
 private class ToolbarAction(val icon: ImageVector, val label: String, val tint: Color? = null)
@@ -104,8 +105,8 @@ private fun FloatingToolbarContent(dark: Boolean) {
             DemoCheckboxPreference(
                 title = action.label,
                 checked = draft[index],
-                icon = { Icon(action.icon, null, Modifier.size(24.dp),
-                    tint = action.tint ?: MaterialTheme.colorScheme.onSurface) },
+                icon = { Icon(modifier = Modifier.size(24.dp), imageVector = action.icon, contentDescription = null,
+                    tint = action.tint ?: CouiTheme.contentColor) },
                 onCheckedChange = { checked -> draft = draft.copyOf().also { it[index] = checked } },
             )
         }

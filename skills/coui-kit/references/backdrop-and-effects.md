@@ -4,7 +4,7 @@
 
 | 源类型 | 创建与挂载 | 消费者 | 核心约束 |
 | --- | --- | --- | --- |
-| **正文源** | COUI `Scaffold` 自动提供；第三方容器挂 `rememberCouiBackdrop()` | 顶栏、底栏、`Fab`、搜索、输入栏 | 挂在铺满视口、含**不透明底色**且在滚动 padding 之前的正文节点（见[顶栏接线](bars-and-scaffold.md#topappbar-与-topappbarsurface)） |
+| **正文源** | COUI `Scaffold` 自动提供；第三方容器挂 `rememberCouiBackdrop()` | 顶栏、底栏、`FloatingToolbar`、`Fab`、搜索、输入栏 | 挂在铺满视口、含**不透明底色**且在滚动 padding 之前的正文节点（见[顶栏接线](bars-and-scaffold.md#topappbar-与-topappbarsurface)） |
 | **窗口源** | 根部 `ProvideCouiMenuBackdrop`（`Scaffold` 不提供） | `Menu`、`Dialog`、`BottomSheet`（`rememberCouiWindowBackdrop()`） | 根部挂一次；浮层在独立窗口绘制 |
 
 ### 窗口源

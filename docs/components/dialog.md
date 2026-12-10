@@ -155,7 +155,7 @@ SingleChoiceDialog(
 ~~~
 
 - 用 `message` 在标题下、选项前补充说明。省略或传入空白文本时隐藏说明区。
-- 用 `CouiSingleChoiceItem(value, text)` 定义候选项。至少提供一项，选项值须唯一且稳定，文案须非空白。用 `icon` 添加行首图标，用 `enabled = false` 禁用该项。传 `selectedValue = null` 时初始无选中项。
+- 用 `CouiSingleChoiceItem(value, text)` 定义候选项。至少提供一项，选项值须唯一且稳定，文案须非空白。用 `icon` 添加行首图标，槽位内的 [COUI `Icon`](icons.md#基本显示)（以及启用 M3 适配时的 Material 3 `Icon`）省略 `tint` 自动继承选项行内容色与禁用态，显式传 `tint` 覆盖，传 `tint = Color.Unspecified` 保留原色。用 `enabled = false` 禁用该项；传 `selectedValue = null` 时初始无选中项。
 - `actionRows` 可声明 0 至 4 行操作，每行至少一个按钮。默认省略底部操作区。需要点选即保存时，可在 `onItemSelected` 中保存并关闭。
 - `onDismissRequest` 接收返回键和外点关闭请求。底部各按钮由自己的 `onClick` 决定行为，可复用同一个关闭回调。将组件留在组合中，用 `visible` 控制退场。
 - 默认在底部显示，宽屏宿主可传 `placement = CouiDialogPlacement.Center`。API 33+ 且有窗口背景源时默认启用模糊材质。传 `material = null` 可使用纯色表面。

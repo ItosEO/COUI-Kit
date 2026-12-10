@@ -3,7 +3,7 @@
 `TopAppBarSearch` 用于在顶栏内部将搜索按钮以融合动画展开为胶囊输入框。查询内容、展开目标与返回拦截均由宿主持有。
 
 - **最低系统版本**：要求 **API 34+**。
-- **前置依赖**：必须放置在 `TopAppBarSurface`、`TopAppBar` 或 `LargeTopAppBar` 内部（读取顶栏效果与共享转场作用域），并需要 `backdrop`（在 COUI `Scaffold` 的 `topBar` 中可省略）；示例中的 `BackHandler` 与 `IconButton` 分别来自 `androidx.activity:activity-compose` 与 Material 3。
+- **前置依赖**：必须放置在 `TopAppBarSurface`、`TopAppBar` 或 `LargeTopAppBar` 内部（读取顶栏效果与共享转场作用域），并需要 `backdrop`（在 COUI `Scaffold` 的 `topBar` 中可省略）。首个示例中的 `BackHandler` 来自 `androidx.activity:activity-compose`，`IconButton` 来自 Material 3，`Icon` 来自 `com.itos.coui.icon`。各示例的 `Icons.Default` 矢量来自 `androidx.compose.material:material-icons-core`。
 
 ## 基本用法
 
@@ -58,7 +58,10 @@ fun SearchToolbarExample(
                 onFocused = { focusPending = false },
                 trailingIcon = {
                     IconButton(onClick = close) {
-                        Icon(Icons.Default.Close, contentDescription = closeDescription)
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = closeDescription,
+                        )
                     }
                 },
             ) {
@@ -107,12 +110,12 @@ fun SearchToolbarActionsExample(
     TopAppBarButtonGroup(modifier = modifier) {
         TopAppBarSearchAction(state = state) {
             TopAppBarButton(onClick = onReset, style = style) {
-                Icon(Icons.Default.Refresh, contentDescription = resetLabel)
+                Icon(imageVector = Icons.Default.Refresh, contentDescription = resetLabel)
             }
         }
         TopAppBarSearchAction(state = state, visibleWhileSearching = true) {
             TopAppBarButton(onClick = onSettings, style = style) {
-                Icon(Icons.Default.Settings, contentDescription = settingsLabel)
+                Icon(imageVector = Icons.Default.Settings, contentDescription = settingsLabel)
             }
         }
         TopAppBarSearchButton(

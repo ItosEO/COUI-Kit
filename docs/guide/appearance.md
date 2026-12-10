@@ -96,7 +96,7 @@ CouiTheme(darkTheme = dark, colorScheme = colors) {
 
 - **局部字体族定制**：`ChipTab` 取 `labelLarge` 的字体族；`Dialog` 与 `Button` 分别取 `titleLarge`（标题）、`bodyMedium`（正文）、`labelLarge`（按钮，`CouiTextKind.Button` 同源）、`bodyLarge`（输入）与 `labelSmall`（计数）的字体族。两者的字号、字重与排版仍由组件自身控制；未启用 M3 适配时使用系统字体策略。
 - **COUI 文本组件（`com.itos.coui.text.Text`）**：提供固定 COUI 排版角色（`kind` 必填），文字颜色依次取「显式 `color` → 已提供的 `LocalCouiContentColor` → 当前 `CouiTheme.colorScheme.onSurface`」，在独立布局中省略颜色即可跟随主题（详见 [Item](../components/item.md#配色与文字)）。菜单项则读取 `CouiTheme.typography.menuItem` 的字号、字重与字体族。
-- **`LocalCouiContentColor` 约定**：缺省值为 `Color.Unspecified`（表示未提供内容色）。直接读取该 Local 的宿主应在未指定时自行取当前主题色；COUI 的文字和图标已在消费处完成解析。显式颜色（包含 `Color.Transparent`）始终优先；图标显式传入 `tint = Color.Unspecified` 时保留不染色语义。
+- **`LocalCouiContentColor` 与 `CouiTheme.contentColor`**：`LocalCouiContentColor` 缺省值为 `Color.Unspecified`（表示未提供内容色）；`Text` 和 [COUI `Icon`](../components/icons.md#基本显示) 均通过 `CouiTheme.contentColor` 解析默认内容色（读取 `LocalCouiContentColor.current`，未指定时回退 `CouiTheme.colorScheme.onSurface`）。宿主需要条件着色或在自定义插槽读取默认内容色时应使用 `CouiTheme.contentColor`，勿将可能为 `Color.Unspecified` 的 `LocalCouiContentColor.current` 直接传给 `Icon.tint`。显式颜色（包含 `Color.Transparent`）始终优先，图标可传 `tint = Color.Unspecified` 保留原色。
 
 ## 增强单个颜色
 
@@ -127,12 +127,12 @@ CouiTheme(darkTheme = dark, colorScheme = colors) {
 
 ## 内容插槽与最小交互尺寸
 
-- **M3 插槽 Local 桥接**：启用 `CouiMaterial3Style` 后，`Button`、`TopAppBarButton`、搜索表面、`ChipTab` 与 `Fab` 的内容插槽会自动提供 M3 内容 Local，直接放置 M3 `Text`、`Icon` 即可继承颜色与文字样式。
+- **内容插槽着色与 M3 Local 桥接**：`Button`、`TopAppBar`（`navigationIcon` / `actions`）、`TopAppBarButton`、搜索表面、`ChipTab`、`Fab`、`SingleChoiceDialog`（`icon`）与 `BottomSheet`（`CouiSheetButton.icon`）的内容插槽原生即提供 COUI 内容色，放置 [COUI `Icon`](../components/icons.md#基本显示) 省略 `tint` 可直接继承（含禁用态）；启用 `CouiMaterial3Style` 后，上述插槽还会同步提供 M3 内容 Local，直接放置 M3 `Text`、`Icon` 也可继承颜色与文字样式。
   - 组件局部 `TextStyle` 按 M3 `ProvideTextStyle` 顺序与宿主 ambient 样式合并；`CouiTheme` 的完整基线则会替换外层样式。
   - 子 `Text` 的显式颜色/样式、子 `Icon` 的 `tint` 以及内层 Local 始终优先。
   - 未启用 `coui-material3` 却在纯原生插槽中使用 M3 `Text`/`Icon` 时，需由宿主自行桥接 M3 内容 Local。
 - **仅转发样式的槽位**：顶栏 `title`、`TopAppBarButtonGroup`、`ChipTab` 的 `leadingAction` 与 `Dialog` 自定义正文不会强设新样式。`NavigationBar` 自有文字继承宿主 ambient 字体属性，同时保留自身的字号、行高与字重。
-- **公开文本入口**：普通文字组件请使用公开的 `com.itos.coui.text.Text`；`com.itos.coui.theme` 包内的 `CouiText`、`CouiIcon` 和 `ProvideCouiTextStyle` 为内部实现，不作为公开接入入口。
+- **公开入口**：普通文字使用 `com.itos.coui.text.Text`，图标使用 `com.itos.coui.icon.Icon`（见 [COUI `Icon`](../components/icons.md#基本显示)）。
 - **最小交互尺寸**：M3 策略下 `TopAppBarButton` 使用 `Modifier.minimumInteractiveComponentSize()`，遵守宿主尺寸 Local 与 alignment lines；原生策略使用组件自身最小布局尺寸（`48.dp`）。`TopAppBarSearchButton` 使用固定容器，不受该 Local 控制。
 - **独立复选框容器**：在行外独立使用 `Checkbox` 时，外层点击容器应隐藏涟漪并保留点击与无障碍语义，见[只放一个复选框](../components/checkbox.md#只放一个复选框)。
 

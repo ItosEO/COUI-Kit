@@ -2,7 +2,6 @@ package com.itos.coui.demo
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -17,6 +16,7 @@ import androidx.compose.ui.unit.sp
 import com.itos.coui.backdrop.couiBackdrop
 import com.itos.coui.backdrop.drawCouiBackdrop
 import com.itos.coui.backdrop.rememberCouiBackdrop
+import com.itos.coui.icon.Icon
 import com.itos.coui.layout.*
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.rememberCouiTextStyle
@@ -40,7 +40,8 @@ internal fun BlurTutorial(dark: Boolean) {
                         listOf(DemoIcons.Switch, DemoIcons.Tune, DemoIcons.Date, DemoIcons.Dialogs).forEachIndexed { index, icon ->
                             Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHighest, DemoShapes.item)
                                 .padding(horizontal = 8.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(icon, null, Modifier.size(16.dp), tint = Color(listOf(0xFF34B978, 0xFF1A8CFF, 0xFFA884E7, 0xFFFF9B35)[index]))
+                                Icon(modifier = Modifier.size(16.dp), imageVector = icon, contentDescription = null,
+                                    tint = Color(listOf(0xFF34B978, 0xFF1A8CFF, 0xFFA884E7, 0xFFFF9B35)[index]))
                                 Spacer(Modifier.width(8.dp))
                                 Text(stringResource(listOf(R.string.switch_title, R.string.slider_title, R.string.picker_date_title, R.string.dialog_title)[index]),
                                     fontSize = 12.sp, maxLines = 1)
