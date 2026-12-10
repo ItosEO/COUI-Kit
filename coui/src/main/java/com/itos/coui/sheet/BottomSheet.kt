@@ -4,6 +4,7 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.BlendMode
 import android.graphics.Rect
 import android.os.Build
+import android.view.View
 import android.view.WindowManager
 import android.view.WindowInsetsController
 import androidx.compose.foundation.Canvas
@@ -23,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.preferredFrameRate
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -199,6 +201,16 @@ fun BottomSheet(
             window.setWindowAnimations(0)
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
             window.isNavigationBarContrastEnforced = false
+            val maxRefresh = view.display?.supportedModes?.maxOfOrNull { it.refreshRate } ?: 120f
+            if (window.attributes.preferredRefreshRate != maxRefresh) {
+                window.attributes = WindowManager.LayoutParams().apply {
+                    copyFrom(window.attributes)
+                    preferredRefreshRate = maxRefresh
+                }
+            }
+            if (Build.VERSION.SDK_INT >= 35) {
+                view.requestedFrameRate = maxRefresh
+            }
             onDispose { }
         }
         SideEffect {
@@ -374,7 +386,9 @@ fun BottomSheet(
                         Box(modifier.align(Alignment.BottomCenter).widthIn(max = CouiSheetDefaults.maxWidth).fillMaxWidth()
                             .then(heightModifier).onSizeChanged { panelHeight = it.height }
                             .onGloballyPositioned { panelCoordinates = it }) {
-                            Box(Modifier.fillMaxWidth().graphicsLayer {
+                            Box(Modifier.fillMaxWidth()
+                                .preferredFrameRate(120f)
+                                .graphicsLayer {
                                     translationY = sheetTranslation()
                                 }
                                 .nestedScroll(nested).sheetDrag(motion, touch, canDragNow) { requestDismiss() }.pointerInput(motion, touch) {

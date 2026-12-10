@@ -2,6 +2,7 @@ package com.itos.coui.motion
 
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.dynamicanimation.animation.FloatValueHolder
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
@@ -90,6 +91,7 @@ internal class CouiSpring(
             velocity = speed
             onFrame?.invoke(next)
             onUpdate()
+            Snapshot.sendApplyNotifications()
         }
         addEndListener { _, cancelled, _, _ -> if (!cancelled) onEnd?.invoke() }
     }
