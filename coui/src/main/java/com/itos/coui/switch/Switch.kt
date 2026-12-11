@@ -133,11 +133,11 @@ fun Switch(
         withFrameNanos { }
         state.reconcile(currentChecked)
     }
-    val thumbPaint = remember(enabled, colors.thumb, colors.disabledThumb) {
+    val thumbColor = if (enabled) colors.thumb else colors.disabledThumb
+    val thumbPaint = remember(enabled, thumbColor) {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = (if (enabled) colors.thumb else colors.disabledThumb).toArgb()
+            color = thumbColor.toArgb()
             if (enabled) setShadowLayer(8f, 0f, 4f, android.graphics.Color.argb(25, 0, 0, 0))
-            else clearShadowLayer()
         }
     }
     val thumbOutline = remember { ThumbOutlineCache() }

@@ -114,23 +114,21 @@ internal fun CouiSheetSurface(
                 val prepared = blur.prepare(this, layoutDirection, window.size.toSize(), window)
                 val recordingDensity = Density(density, fontScale)
                 if (prepared != null) {
-                    // Record the upscaled blurred + material-tinted layer once per backdrop update
-                    // (same strategy as the blurRadius == 0 branch) so sliding translationY() only
-                    // translates the cached RenderNode instead of re-running AGSL every frame.
-                    materialLayer.record(recordingDensity, layoutDirection, window.size) {
-                        withTransform({
-                            scale(prepared.scaleX, prepared.scaleY, Offset.Zero)
-                        }) {
-                            drawLayer(prepared.layer)
-                        }
-                    }
+                    val panelSize = IntSize(size.width.toInt(), size.height.toInt())
+                    val panelLayoutDirection = layoutDirection
                     onDrawBehind {
-                        withTransform({
-                            translate(top = -translationY())
-                            transform(windowToPanel)
-                        }) {
-                            drawLayer(materialLayer)
+                        val offset = translationY()
+                        // 先放大模糊图，再在面板像素上执行混色和抖动，避免低分辨率材质量化形成色块。
+                        materialLayer.record(recordingDensity, panelLayoutDirection, panelSize) {
+                            withTransform({
+                                translate(top = -offset)
+                                transform(windowToPanel)
+                                scale(prepared.scaleX, prepared.scaleY, Offset.Zero)
+                            }) {
+                                drawLayer(prepared.layer)
+                            }
                         }
+                        drawLayer(materialLayer)
                     }
                 } else if (material?.blurRadius == 0) {
                     materialLayer.record(recordingDensity, layoutDirection, window.size) {

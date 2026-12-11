@@ -67,7 +67,6 @@ class CouiBackdrop internal constructor(
     private var lastRecordMs = 0L
     private var isolateWhenIdle = true
     private var activeConsumers = 0
-    internal var hasCrossWindowConsumer = false
     private val redrawSignal = mutableStateOf(Unit, neverEqualPolicy())
     private val sourceToTarget = Matrix()
     // 首次采样可能先于源绘制, 就绪状态必须唤醒已等待的消费者。
@@ -75,7 +74,7 @@ class CouiBackdrop internal constructor(
     internal var coordinates: LayoutCoordinates? by mutableStateOf(null, neverEqualPolicy())
 
     init {
-        layer.compositingStrategy = CompositingStrategy.Auto
+        layer.compositingStrategy = CompositingStrategy.Offscreen
         layer.clip = true
     }
 
@@ -102,16 +101,18 @@ class CouiBackdrop internal constructor(
     private fun release() {
         check(activeConsumers > 0) { "背景源消费者必须成对释放" }
         activeConsumers--
-        if (activeConsumers == 0) hasCrossWindowConsumer = false
         parent?.release()
         updateCompositingStrategy()
     }
 
     private fun updateCompositingStrategy() {
         if (layer.isReleased) return
-        // Use Auto (DisplayList) instead of full-screen Offscreen FBO so partial child
-        // invalidations (like a Switch) don't re-rasterize the entire screen offscreen.
-        layer.compositingStrategy = CompositingStrategy.Auto
+        // 保留源的指令、坐标和裁剪; 有消费者时仍先按原分辨率栅格化一次。
+        layer.compositingStrategy = if (isolateWhenIdle || activeConsumers > 0) {
+            CompositingStrategy.Offscreen
+        } else {
+            CompositingStrategy.Auto
+        }
     }
 
     /** 目标 DrawScope 原点须对应 target; 扩展采样区由调用方平移。 */
@@ -121,10 +122,7 @@ class CouiBackdrop internal constructor(
         val source = coordinates ?: return
         if (!recorded || !source.isAttached || !target.isAttached) return
         // 同窗口沿用 RenderNode 依赖更新; 仅跨窗口订阅 PreDraw, 避免持续驱动页面重绘。
-        if (source.findRootCoordinates() !== target.findRootCoordinates()) {
-            hasCrossWindowConsumer = true
-            redrawSignal.value
-        }
+        if (source.findRootCoordinates() !== target.findRootCoordinates()) redrawSignal.value
         val width = source.size.width.toFloat()
         val height = source.size.height.toFloat()
         if (width <= 0f || height <= 0f) return
@@ -158,7 +156,7 @@ class CouiBackdrop internal constructor(
             drawLayer(layer)
         }
         recorded = true
-        if (hasCrossWindowConsumer) invalidate()
+        invalidate()
     }
 
     internal fun invalidate() {
@@ -168,7 +166,6 @@ class CouiBackdrop internal constructor(
     internal fun detach() {
         coordinates = null
         recorded = false
-        hasCrossWindowConsumer = false
         invalidate()
     }
 
@@ -251,9 +248,7 @@ private class BackdropNode(var backdrop: CouiBackdrop) : Modifier.Node(), DrawMo
     }
 
     override fun onPreDraw(): Boolean {
-        // recordAndDraw() already notifies cross-window consumers when the backdrop source
-        // actually redraws; invalidating unconditionally on every pre-draw forces cross-window
-        // blurred sheets/dialogs to re-run full Kawase blur passes even over a static host.
+        backdrop.invalidate()
         return true
     }
 
