@@ -28,7 +28,7 @@ Group {
 
 ### 同卡可展开多行输入
 
-需要把多个关联字段放进同一张卡片（例如联系人姓名由单行展开为多行）时，在同一 [Group](group.md) 中组合多个 `TextField` 与 [Divider](divider.md)。带 `24.dp` 前导图标时，后续行传入等宽 `Spacer` 占位，分隔线使用 `CouiTextFieldDefaults.iconDividerIndent`（`52.dp`）与首行文字起边对齐：
+需要把多个关联字段放进同一张卡片（例如联系人姓名由单行展开为多行）时，在同一 [Group](group.md) 中组合多个 `TextField` 与 [Divider](divider.md)。带 `24.dp` 前导图标时，后续行传入等宽 `Spacer` 占位，分隔线使用 `CouiTextFieldDefaults.iconDividerIndent`（`52.dp`）与首行文字起边对齐。前导图标示例使用核心的 `com.itos.coui.icon.Icon` 和可选的 [`CouiIcons`](icons.md)：
 
 ~~~kotlin
 Group {
@@ -37,7 +37,13 @@ Group {
             value = if (expanded) prefix else fullName,
             onValueChange = { if (expanded) prefix = it else fullName = it },
             placeholder = if (expanded) "名称前缀" else "姓名",
-            leading = { Icon(CouiIcons.Filled.UserCircle, null, Modifier.size(CouiPageDefaults.iconSize)) },
+            leading = {
+                Icon(
+                    modifier = Modifier.size(CouiPageDefaults.iconSize),
+                    imageVector = CouiIcons.Filled.UserCircle,
+                    contentDescription = null,
+                )
+            },
             trailing = { expandToggleButton() },
         )
         AnimatedVisibility(visible = expanded) {
@@ -71,7 +77,13 @@ Group {
         onValueChange = { phone = it },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
         placeholder = "号码",
-        leading = { Icon(CouiIcons.Filled.Call, null, Modifier.size(CouiPageDefaults.iconSize)) },
+        leading = {
+            Icon(
+                modifier = Modifier.size(CouiPageDefaults.iconSize),
+                imageVector = CouiIcons.Filled.Call,
+                contentDescription = null,
+            )
+        },
         prefix = {
             Box {
                 TextFieldSelector(
@@ -152,7 +164,13 @@ Group {
             placeholder = "输入名称",
             counter = "${draft.length}/20",
             counterIsError = draft.length > 20,
-            leading = { Icon(CouiIcons.Filled.UserCircle, null, Modifier.size(CouiPageDefaults.iconSize)) },
+            leading = {
+                Icon(
+                    modifier = Modifier.size(CouiPageDefaults.iconSize),
+                    imageVector = CouiIcons.Filled.UserCircle,
+                    contentDescription = null,
+                )
+            },
         )
         UnderlinedTextField(
             modifier = Modifier.fillMaxWidth(),

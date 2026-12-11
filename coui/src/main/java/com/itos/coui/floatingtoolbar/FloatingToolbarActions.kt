@@ -36,13 +36,13 @@ import com.itos.coui.R
 import com.itos.coui.backdrop.CouiBackdrop
 import com.itos.coui.backdrop.LocalCouiBackdrop
 import com.itos.coui.effect.CouiFloatingRenderer
+import com.itos.coui.icon.Icon
 import com.itos.coui.menu.CouiMenuAnchor
 import com.itos.coui.menu.CouiMenuDefaults
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.menu.Menu
 import com.itos.coui.menu.ProvideCouiMenuBackdrop
 import com.itos.coui.menu.rememberCouiWindowBackdrop
-import com.itos.coui.theme.CouiIcon
 import com.itos.coui.theme.CouiTheme
 
 /** value 是重排、进出场及点击共用的稳定业务标识。多色图标可指定 Color.Unspecified。 */
@@ -142,7 +142,7 @@ fun <T : Any> FloatingToolbar(
                 if (id is ToolbarAction) {
                     val item = id.item.value
                     ToolbarButton(Modifier.toolbarItem(id), id.onClick, item.enabled, active) {
-                        CouiIcon(Modifier.size(CouiFloatingToolbarDefaults.iconSize), item.icon, item.label,
+                        Icon(Modifier.size(CouiFloatingToolbarDefaults.iconSize), item.icon, item.label,
                             tint = if (item.enabled) item.iconTint ?: CouiTheme.contentColor else CouiTheme.contentColor)
                     }
                 } else {

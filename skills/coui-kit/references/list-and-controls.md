@@ -2,7 +2,7 @@
 
 ## Group 与 Item
 
-相邻设置项放同一 `Group`，卡片内用 `Divider`，底注用 `Group.footer` 或 `Footer`。
+相邻设置项放同一 `Group`，卡片内用 `Divider`，底注用 `Group.footer` 或 `Footer`：
 
 ```kotlin
 val colors = CouiPageDefaults.themeColors()
@@ -23,10 +23,10 @@ Group(title = groupTitle, footer = note, colors = colors) {
 
 ## Button
 
-`com.itos.coui.button.Button` 为独立胶囊操作按钮，提供 `CouiButtonStyle.Secondary`（默认）、`Primary`、`Transparent` 三档（`Dialog` 的 `CouiDialogActionStyle`/`CouiDialogActionColors` 为其别名），通过尾随 `RowScope` 内容槽放置文字、纯图标或图标加文字，自动提供启用/禁用态内容色与 `CouiButtonDefaults.textStyle()`（与 `CouiTextKind.Button` 同源）：
+`com.itos.coui.button.Button` 为独立胶囊操作按钮，提供 `CouiButtonStyle.Secondary`（默认）、`Primary`、`Transparent` 三档（`Dialog` 的 `CouiDialogActionStyle`/`CouiDialogActionColors` 为其别名），通过尾随 `RowScope` 内容槽放置文字、纯图标或图标加文字，自动提供启用/禁用态内容色与 `CouiButtonDefaults.textStyle()`（与 `CouiTextKind.Button` 同源；本页示例图标统一使用核心 `com.itos.coui.icon.Icon`）：
 
 ```kotlin
-// 1) 普通次按钮 / 主题色主按钮 / 透明按钮（API 31+；M3 宿主直接放 Text，原生可用 com.itos.coui.text.Text(..., CouiTextKind.Button)）
+// 1) 普通次按钮 / 主题色主按钮 / 透明按钮（API 31+；M3 宿主直接放 Text，原生可用 com.itos.coui.text.Text(text = ..., kind = CouiTextKind.Button)）
 Button(onClick = onCancel) { Text(cancelText, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 Button(Modifier.fillMaxWidth(), onClick = onSave, enabled = canSave, style = CouiButtonStyle.Primary) {
     Text(saveText, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -35,10 +35,10 @@ Button(onClick = onSkip, style = CouiButtonStyle.Transparent) { Text(skipText, m
 
 // 2) 纯图标正圆（传 PaddingValues(0.dp) 避免默认水平 12.dp 撑宽破坏正圆）与图标 + 文字
 Button(onClick = onToggle, style = CouiButtonStyle.Primary, contentPadding = PaddingValues(0.dp)) {
-    Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp))
+    Icon(modifier = Modifier.size(20.dp), imageVector = icon, contentDescription = label)
 }
 Button(onClick = onShare, style = CouiButtonStyle.Secondary) {
-    Icon(shareIcon, contentDescription = null, modifier = Modifier.size(18.dp))
+    Icon(modifier = Modifier.size(18.dp), imageVector = shareIcon, contentDescription = null)
     Spacer(Modifier.width(6.dp))
     Text(shareText, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
@@ -78,7 +78,13 @@ val menuAnchor = rememberCouiMenuAnchor(CouiPageDefaults.horizontalMargin)
 Group {
     TextField(modifier = Modifier.padding(vertical = 2.dp), value = phone, onValueChange = onPhoneChange,
         placeholder = phoneHint,
-        leading = { Icon(phoneIcon, null, Modifier.size(CouiPageDefaults.iconSize)) },
+        leading = {
+            Icon(
+                modifier = Modifier.size(CouiPageDefaults.iconSize),
+                imageVector = phoneIcon,
+                contentDescription = null,
+            )
+        },
         prefix = {
             Box {
                 TextFieldSelector(text = label, expanded = menuOpen, onClick = { menuOpen = true })
@@ -93,7 +99,7 @@ Group {
 
 - **卡片与分隔线**：`TextField` 默认透明无圆角，放入 `Group` 时给单行 `TextField` 或多行外层 `Column` 加 `Modifier.padding(vertical = 2.dp)` 对齐原厂 `56.dp` 单行卡高与展开零跳动；带 `24.dp` 前导图标的多行同卡用 `Divider(startIndent = CouiTextFieldDefaults.iconDividerIndent)` 与 `Spacer(Modifier.size(CouiPageDefaults.iconSize))` 对齐首行文字。
 - **重载、顶部小标题、行数与自动聚焦**：需要编辑事务、撤销或 `InputTransformation`/`OutputTransformation` 时用 `TextFieldState` 重载；`TextField` 与 `UnderlinedTextField` 均支持可选静态顶部小标题 `title: String? = null`（`16sp` Medium 标题配 `15sp` 正文，点击标题同样聚焦、禁用自动变灰，省略 `contentPadding` 时自动切到 `titledContentPadding` 上 `10.dp`/间距 `4.dp`/下 `11.dp`），通过 `minLines` / `maxLines` 统一控单/多行（均为 `1` 自动单行，任一大于 `1` 自动多行；`minLines <= 0` 或 `maxLines < minLines` 入口抛异常），并均支持 `autoFocus = true` 在窗口获焦后自动聚焦弹键盘（同一页面至多开启一处）。
-- **槽位着色与禁用**：`textStyle.color` 会被 `colors` 覆盖；槽位内图标需显式 `tint`，禁用输入行时同步给 `TextFieldSelector` 或自定义槽位按钮处理禁用态。密码值与明文开关使用 `remember` 而非 `rememberSaveable`。
+- **槽位着色与禁用**：`textStyle.color` 会被 `colors` 覆盖；组件不自动改写 `leading` / `trailing` 内图标的颜色与禁用态（核心 `Icon` 默认随主题取 `onSurface`，仅在同步自定义 `colors` 或随 `enabled = false` 切换禁用色时显式传 `tint`），禁用输入行时同步给 `TextFieldSelector` 或自定义槽位按钮处理禁用态。密码值与明文开关使用 `remember` 而非 `rememberSaveable`。
 - **下划线输入框**：需要底部焦点展开线、可选顶部小标题、前置图标、清除按钮、字符计数或尾部操作按钮（如密码显隐开关；无 `prefix` 下拉选择器）时，用同包 `UnderlinedTextField(value = text, onValueChange = { text = it }, title = label, clearable = true, minLines = 1, maxLines = 1, placeholder = hint, counter = ..., counterIsError = ..., leading = ..., trailing = ...)` 或 `TextFieldState` 重载；未传 `title` 时默认 `contentPadding = CouiTextFieldDefaults.underlinedContentPadding`（水平 `16.dp` 对齐 `Group` 卡片、垂直 `15.dp`，底线画在水平内边距之内）。外层已有水平边距（如在 `Dialog.content` 中自由组合）时，改传水平 `0.dp` 的 `contentPadding`（无标题 `PaddingValues(vertical = 15.dp)`、带 `title` `PaddingValues(top = 10.dp, bottom = 11.dp)`）；若该输入框位于弹窗正文最底部紧邻操作按钮，外层底部建议留 `18.dp`（同 `InputDialog`），避免底线紧贴按钮。`leading` 位于左侧且底线从输入区起边开始；右侧按 `counter` → `×` → `trailing` 顺序共用底部焦点线，多行时与前置图标保持垂直居中。设 `clearable = false` 隐藏 `×`；`clearable = true` 时 `clearContentDescription` 默认内置双语文案（显式传空白抛错）。颜色覆盖走 `CouiTextFieldDefaults.underlinedColors(dark)`（`indicator = Color.Transparent` 可仅聚焦显线）。
 - **键盘避让防空白带**：含 `TextField` / `UnderlinedTextField` 的边到边页面在滚动容器 / `Scaffold` 外侧用 `Modifier.background(bg).windowInsetsPadding(rememberCouiImeInsets())`，不要在未配 `adjustResize` 的 Activity 上裸用 `imePadding()`，以免与系统 `ADJUST_PAN` 叠加在键盘上方露出空白带（也避免 `TextFieldSelector` 弹出 `Menu` 时失焦闪跳）。
 
@@ -154,7 +160,7 @@ if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 - **`onSeek` 非逐帧回调**：仅在点击动画到达、慢拖松手或快甩惯性结束时提交一次（键盘/无障碍即时提交）；省略 `onSeek` 为只读，保留 `onSeek` 且 `enabled = false` 为禁用态。
 - **`elapsedText` 必读入参 `p`**：拖动与惯性期间组件仅通过该回调参数提供预览进度；直接读取外部 `fraction` 会导致时间不随手变化。
 - **裁剪与浅色表面**：锥光会画到轨道外，裁剪应加在有留白的外层卡片；浅色底面改传 `CouiConicProgressDefaults.trackColor(dark = false)` 与 `CouiConicProgressDefaults.textStyle(CouiConicProgressDefaults.textColor(dark = false))`。
-- **`progress` 须有限且 Renderer 独立**：`NaN`/无穷大直接抛异常；预创建 `CouiConicProgressRenderer` 捕获编译失败时禁止跨节点复用。详见[锥光进度条](../../../docs/components/conic-glow-progress-bar.md)。
+- **`progress` 须有限且 Renderer 独立**：`NaN`/无穷大直接抛异常；预创建 `CouiConicProgressRenderer` 捕获编译失败时禁止跨节点复用。详见[锥光进度条](https://github.com/ItosEO/COUI-Kit/blob/main/docs/components/conic-glow-progress-bar.md)。
 
 ## ChipTabRow
 
@@ -184,7 +190,7 @@ SegmentedControl(Modifier.fillMaxWidth().padding(20.dp, 12.dp), labels = options
 
 ## WheelPicker 与 CalendarPicker
 
-单列 `WheelPicker(value, onValueChange, valueRange, label)`；日历 `CalendarPicker(value, onValueChange, minDate, maxDate)`。
+单列 `WheelPicker(value = ..., onValueChange = ..., valueRange = ..., label = ...)`；日历 `CalendarPicker(value = ..., onValueChange = ..., minDate = ..., maxDate = ...)`（两者首位参数均为 `modifier`，建议具名传参）。
 多列（如 24h 时分）锁定 LTR 并用 `couiPickerSelectionLines` 画共享线，回调读同一 `MutableIntState` 最新值防快速滑动丢值：
 
 ```kotlin

@@ -7,7 +7,7 @@
 
 ## 基本用法
 
-省略 `dark`、`colors` 与 `backdrop` 即可跟随当前 `CouiTheme`（含 `coui-material3` 的 `controlAccent` 与字体族）。启用 Material 3 适配时，槽位内直接放置 M3 `Text` / `Icon` 即可自动继承按钮内容色与按钮排版；纯原生主题可使用 `com.itos.coui.text.Text(..., kind = CouiTextKind.Button)`（自带居中与最多 2 行省略）或读取 `LocalCouiContentColor` / `LocalCouiTextStyle`：
+省略 `dark`、`colors` 与 `backdrop` 即可跟随当前 `CouiTheme`（含 `coui-material3` 的 `controlAccent` 与字体族）。槽位内的 [COUI `Icon`](icons.md#基本显示) 自动继承按钮内容色，文字可使用 `com.itos.coui.text.Text(text = ..., kind = CouiTextKind.Button)`（自带居中与最多 2 行省略）。启用 Material 3 适配时，槽位内的 M3 `Text` / `Icon` 也可继承按钮内容色与文字排版：
 
 ~~~kotlin
 // 默认次按钮
@@ -69,7 +69,7 @@ Button(
 
 ### 纯图标正圆、胶囊与图标加文字
 
-纯图标正圆或紧凑胶囊按钮需传入 `contentPadding = PaddingValues(0.dp)`，避免默认水平 `12.dp` 内边距撑宽 `44.dp` 正圆或在更小尺寸下挤压图标，并为图标提供无障碍 `contentDescription`；图标与文字并排时图标的 `contentDescription` 传 `null`：
+以下示例使用 `com.itos.coui.icon.Icon`。纯图标正圆或紧凑胶囊按钮需传入 `contentPadding = PaddingValues(0.dp)`，避免默认水平 `12.dp` 内边距撑宽 `44.dp` 正圆或在更小尺寸下挤压图标，并为图标提供无障碍 `contentDescription`。图标与文字并排时将图标的 `contentDescription` 设为 `null`：
 
 ~~~kotlin
 // 默认 44.dp × 44.dp 正圆纯图标按钮（传 PaddingValues(0.dp) 保持等宽高正圆）
@@ -78,7 +78,7 @@ Button(
     style = if (active) CouiButtonStyle.Primary else CouiButtonStyle.Secondary,
     contentPadding = PaddingValues(0.dp),
 ) {
-    Icon(imageVector = icon, contentDescription = label, modifier = Modifier.size(20.dp))
+    Icon(modifier = Modifier.size(20.dp), imageVector = icon, contentDescription = label)
 }
 
 // 图标 + 文字组合按钮
@@ -87,7 +87,7 @@ Button(
     onClick = onShare,
     style = CouiButtonStyle.Primary,
 ) {
-    Icon(imageVector = shareIcon, contentDescription = null, modifier = Modifier.size(18.dp))
+    Icon(modifier = Modifier.size(18.dp), imageVector = shareIcon, contentDescription = null)
     Spacer(Modifier.width(6.dp))
     Text(shareLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }

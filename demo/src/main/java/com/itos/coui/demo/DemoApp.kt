@@ -12,7 +12,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import com.itos.coui.scroll.couiVerticalScroll
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -38,6 +37,7 @@ import com.itos.coui.effect.LocalCouiContourGlowEnabled
 import com.itos.coui.effect.couiNavigationFeedback
 import com.itos.coui.floatingactionbutton.CouiFabColor
 import com.itos.coui.floatingactionbutton.CouiFabDefaults
+import com.itos.coui.icon.Icon
 import com.itos.coui.navigation.NavigationBar
 import com.itos.coui.navigation.CouiNavigationBarAction
 import com.itos.coui.navigation.CouiNavigationBarDefaults
@@ -229,7 +229,8 @@ private fun PlainDemoBottomBar(titles: List<String>, icons: List<ImageVector>, s
                     .selectable(index == page, source, null, visible, Role.Tab, onClick = { select(index) }).padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     val color = if (index == page) com.itos.coui.theme.CouiTheme.colorScheme.accent else MaterialTheme.colorScheme.onSurfaceVariant
-                    Icon(if (index == page) selectedIcons[index] else icons[index], null, Modifier.size(24.dp), tint = color)
+                    Icon(modifier = Modifier.size(24.dp), imageVector = if (index == page) selectedIcons[index] else icons[index],
+                        contentDescription = null, tint = color)
                     Text(title, style = MaterialTheme.typography.labelMedium, color = color)
                 }
             }

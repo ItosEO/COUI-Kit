@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,13 +28,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.itos.coui.icon.Icon
 import kotlin.math.asin
 
 @Composable
 internal fun DemoRecordDeleteIcon(modifier: Modifier = Modifier, confirmation: Boolean, committed: Boolean, color: Color) {
     Box(modifier) {
-        if (confirmation) Icon(Icons.Default.Check, contentDescription = null,
-            modifier = Modifier.fillMaxSize(), tint = color)
+        if (confirmation) Icon(modifier = Modifier.fillMaxSize(), imageVector = Icons.Default.Check, contentDescription = null, tint = color)
         else RecordTrashCanIcon(Modifier.fillMaxSize(), open = committed, color = color)
     }
 }

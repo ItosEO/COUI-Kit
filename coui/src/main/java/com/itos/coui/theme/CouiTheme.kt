@@ -80,7 +80,8 @@ object CouiTheme {
         @Composable get() = LocalCouiDarkTheme.current ?: isSystemInDarkTheme()
     val colorScheme: CouiColorScheme
         @Composable get() = colorSchemeFor(isDark)
-    internal val contentColor: Color
+    /** 当前作用域的默认内容色；优先读取 [LocalCouiContentColor]，未提供时回退到 [colorScheme] 的 `onSurface`。 */
+    val contentColor: Color
         @Composable get() = LocalCouiContentColor.current.takeOrElse { colorScheme.onSurface }
     val typography: CouiTypography
         @Composable get() = LocalCouiTheme.current?.typography ?: Coui.defaultStyle.themeDefaults(isDark).typography

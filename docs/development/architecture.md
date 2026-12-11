@@ -13,7 +13,7 @@ coui 持有通用 COUI 组件、原生主题与固定预设、效果、背景采
 
 可选 coui-material3 承担宿主 M3 默认值解析、HCT 强调色变换与单色增强、内容 Local 桥接和 M3 最小交互尺寸。Application 通过 Coui.initialize 固定策略；适配器在组件消费处读取 MaterialTheme，不缓存根色板、不持有 Context、不接管业务状态。核心的 CouiStyle 只使用核心和基础 Compose 类型。局部 CouiTheme 提供 native/custom 外观，同时保留已选适配器的插槽桥接。模式与覆盖顺序见[外观指南](../guide/appearance.md)。
 
-可选 `coui-icons` 提供 `CouiIcons`，依赖核心以读取同一主题和色板；核心不依赖图标包。核心搜索组件持有内部搜索图形，因此不使用公开图标时无需引入该模块。
+核心的 `Icon` 负责绘制与默认内容色解析，搜索组件所需的内置图形也归核心；核心不依赖 `coui-icons`。可选模块 `coui-icons` 提供 `CouiIcons` 资源集，依赖核心以读取同一主题和色板。
 
 demo 只消费公开 API，负责页面、主题和示例交互；示例不读取或删除真实记录。不能为演示公开内部状态，也不能让库引用 demo、外部业务模块、宿主日志框架或第三方 Backdrop。
 
@@ -31,6 +31,7 @@ Group、Item、Divider、Footer 处理局部分组和行布局。Item.onClick �
 | --- | --- |
 | layout | 可选页面容器、分组与行布局；Scaffold 管理局部正文源，不持有业务状态 |
 | topappbar、search、navigation、navigation3、floatingactionbutton、menu、messageinput、textfield、button、slider、checkbox、radiobutton、switch、chip、dialog、sheet、segmentbutton、picker、text | 各组件布局、局部交互、语义与所属 Defaults |
+| icon | 图标绘制、内容色与无障碍描述 |
 | backdrop | 所属窗口的内容源、绘制录制与采样坐标映射 |
 | effect | 普通投影、模糊、材质、光效与融合绘制 |
 | shape | 公共 Shape 与几何约定 |

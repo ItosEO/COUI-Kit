@@ -98,7 +98,7 @@ fun CustomColorFabExample(
 }
 ~~~
 
-- **图标着色**：内容色在日间和夜间默认均为不透明白色（显式 `material` 下同样适用）。启用 M3 适配后，`Fab` 会向 M3 `Icon` 提供该内容色，图标可省略 `tint`；传入 `contentColor = Color.Unspecified` 时继承外部内容色，子图标显式 `tint` 始终优先（`Image` 不会自动读取内容色）。
+- **图标着色**：内容色在日间和夜间默认均为不透明白色（显式 `material` 下同样适用）。[COUI `Icon`](icons.md#基本显示) 省略 `tint` 即可继承该颜色。启用 M3 适配后，M3 `Icon` 也能继承。给 `Fab` 传 `contentColor = Color.Unspecified` 时继承外部内容色；子图标显式设置的 `tint` 优先。
 - **轮廓光切换**：`LocalCouiContourGlowEnabled` 控制是否开启轮廓光；关闭后 `CouiFabDefaults.shadow` 自动切换为普通有色投影。
 
 ## 圆角方形与自定义形状

@@ -3,7 +3,6 @@ package com.itos.coui.demo
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.itos.coui.icon.Icon
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.Divider
 import com.itos.coui.layout.Group
@@ -79,7 +79,7 @@ internal fun DemoCatalog(groups: List<List<DemoCatalogEntry>>, open: (String) ->
                     matches.forEachIndexed { index, (entry, route) -> key(entry.page) {
                         DemoPreference(Modifier.heightIn(min = CatalogRowMinHeight),
                             title = stringResource(entry.title), enabled = enabled, onClick = { open(route) }, icon = {
-                                Icon(entry.icon(), null, Modifier.size(CouiPageDefaults.iconSize),
+                                Icon(modifier = Modifier.size(CouiPageDefaults.iconSize), imageVector = entry.icon(), contentDescription = null,
                                     tint = if (entry.page == "menu") colorResource(CouiIconsR.color.coui_icon_tint_green)
                                     else Color.Unspecified)
                             })

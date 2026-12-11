@@ -263,6 +263,9 @@ private class ChipSelectionAlpha(selected: Boolean) {
         addUpdateListener { _, position, _ -> value = position }
     }
 
-    fun select(selected: Boolean) { animation.animateToFinalPosition(if (selected) 1f else 0f) }
+    fun select(selected: Boolean) {
+        val target = if (selected) 1f else 0f
+        if (animation.isRunning || value != target) animation.animateToFinalPosition(target)
+    }
     fun dispose() { animation.cancel() }
 }

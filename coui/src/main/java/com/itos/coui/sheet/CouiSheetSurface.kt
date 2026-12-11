@@ -1,6 +1,5 @@
 package com.itos.coui.sheet
 
-import android.graphics.Paint
 import android.os.Build
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -30,7 +29,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.toSize
 import com.itos.coui.backdrop.CouiBackdrop
 import com.itos.coui.backdrop.couiBackdrop
-import com.itos.coui.effect.CouiContour
+import com.itos.coui.effect.CouiDrawableContour
 import com.itos.coui.effect.CouiContourStyle
 import com.itos.coui.effect.LocalCouiContourGlowEnabled
 import com.itos.coui.dialog.CouiDialogColors
@@ -78,23 +77,22 @@ internal fun CouiSheetSurface(
     } else null
     val contour = LocalCouiContourGlowEnabled.current
     val edge = remember(material != null, contour) {
-        if (material != null && contour && Build.VERSION.SDK_INT >= 33) CouiContour(style = CouiContourStyle.Panel) else null
+        if (material != null && contour && Build.VERSION.SDK_INT >= 33) CouiDrawableContour(CouiContourStyle.Panel) else null
     }
-    val edgePaint = remember(edge) { edge?.let { Paint(Paint.ANTI_ALIAS_FLAG) } }
     Layout(modifier = modifier.drawWithCache {
         val fullSize = size.copy(height = size.height + CouiSheetDefaults.bottomPadding.roundToPx())
-        if (Build.VERSION.SDK_INT >= 33 && edge != null && edgePaint != null) {
+        if (Build.VERSION.SDK_INT >= 33 && edge != null) {
             // Clock 的轮廓 Drawable 用 PixelOffset 取半径，线宽用 PixelSize。
             val edgeRadiusPx = CouiSheetDefaults.cornerRadius.toPx().toInt().toFloat()
-            edgePaint.shader = edge.shader(fullSize, density, edgeRadiusPx, CouiSheetDefaults.edgeWeight,
-                Color.Transparent, CouiSheetDefaults.innerGlowAlpha(dark), CouiSheetDefaults.lineAlpha(dark), 1f,
+            edge.update(fullSize, density, edgeRadiusPx, CouiSheetDefaults.edgeWeight,
+                CouiSheetDefaults.innerGlowAlpha(dark), CouiSheetDefaults.lineAlpha(dark),
                 CouiSheetDefaults.lineWidth(dark).roundToPx().toFloat(), bottomRadiusPx = 0f)
         }
         onDrawWithContent {
             drawContent()
             // NEW_G2 分支先恢复内容的路径裁剪，再由 Drawable 自身处理轮廓覆盖率。
-            if (edgePaint != null) drawIntoCanvas { canvas ->
-                canvas.nativeCanvas.drawRect(0f, 0f, fullSize.width, fullSize.height, edgePaint)
+            if (Build.VERSION.SDK_INT >= 33 && edge != null) drawIntoCanvas { canvas ->
+                canvas.nativeCanvas.drawRect(0f, 0f, fullSize.width, fullSize.height, edge.paint)
             }
         }
     }, content = {

@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -21,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.CouiDialogMaterial
 import com.itos.coui.effect.couiButtonFeedback
+import com.itos.coui.icon.Icon
 import com.itos.coui.icons.CouiIcons
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.menu.Menu
@@ -35,7 +35,6 @@ import com.itos.coui.sheet.CouiSheetDefaults
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.Text as CouiText
 import com.itos.coui.theme.CouiTheme
-import com.itos.coui.theme.LocalCouiContentColor
 import java.time.LocalTime
 import java.util.Locale
 
@@ -94,7 +93,8 @@ private fun AlarmSheetSample(dark: Boolean, material: CouiDialogMaterial?) {
         SheetEntry(
             title = stringResource(R.string.sheet_alarm),
             dark = dark,
-            icon = { Icon(CouiIcons.Filled.Add, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurface) },
+            icon = { Icon(modifier = Modifier.size(24.dp), imageVector = CouiIcons.Filled.Add,
+                contentDescription = null, tint = MaterialTheme.colorScheme.onSurface) },
             isOpen = { visible.value },
             onClick = {
                 val now = LocalTime.now()
@@ -173,8 +173,8 @@ private fun HalfSheetSample(
         trailingButton = CouiSheetButton(
             onClick = { menuExpanded = true },
             icon = {
-                Icon(CouiIcons.Outlined.More, stringResource(R.string.sheet_more_actions),
-                    Modifier.size(24.dp), tint = LocalCouiContentColor.current)
+                Icon(modifier = Modifier.size(24.dp), imageVector = CouiIcons.Outlined.More,
+                    contentDescription = stringResource(R.string.sheet_more_actions))
             },
             popupContent = {
                 HalfSheetMoreMenu(
@@ -217,6 +217,12 @@ private fun HalfSheetMoreMenu(
     onToggleBlur: () -> Unit,
     onClose: () -> Unit,
 ) {
+    // 首次点击才装配菜单。此后保留它，以便完成退场并记住本次面板里的选中项。
+    var opened by remember { mutableStateOf(expanded) }
+    if (!opened) {
+        if (!expanded) return
+        SideEffect { opened = true }
+    }
     var selectedItem by remember { mutableIntStateOf(1) }
     Menu(
         expanded = expanded,

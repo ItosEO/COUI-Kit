@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +16,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.itos.coui.effect.couiButtonFeedback
+import com.itos.coui.icon.Icon
 import com.itos.coui.menu.Menu
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.menu.CouiMenuStyle
@@ -62,9 +62,9 @@ internal fun <T> DemoPopupPreference(
                     style = rememberCouiTextStyle(CouiTextKind.ItemValue).copy(color = colors.summary, textAlign = TextAlign.End))
             }
             Icon(
+                modifier = Modifier.padding(start = 4.dp).size(14.dp, 24.dp),
                 imageVector = CouiIcons.Outlined.Popup,
                 contentDescription = null,
-                modifier = Modifier.padding(start = 4.dp).size(14.dp, 24.dp),
                 tint = Color(if (dark) 0x4DFFFFFF else 0x42000000),
             )
         }
