@@ -117,7 +117,7 @@ fun ScheduleRangeExample(
 | `labels` | 必填 | 非空分段标题列表。 |
 | `selectedIndex` | 必填 | 受控当前选中下标，须在 `labels.indices` 内。 |
 | `onSelected` | 必填 | 分段选择提交回调。 |
-| `backdrop` | `null` | 为 `null` 时使用普通填色模式；非空时启用透明模糊材质，须覆盖不透明 SDR 背景且严禁包含选择器自身。 |
+| `backdrop` | `null` | 为 `null` 时使用普通填色模式（API 31+）；非空时启用透明模糊材质（要求 API 34+，低版本抛出 `IllegalStateException`），须覆盖不透明 SDR 背景且严禁包含选择器自身。 |
 | `dark` | `CouiTheme.isDark` | 明暗外观与指示器/字体对比度模式。 |
 | `enabled` | `true` | 是否允许触摸、键盘与无障碍交互。 |
 | `small` | `false` | 是否启用紧凑尺寸（`32.dp` 高 / `2.dp` 内缩，普通为 `40.dp` / `4.dp`）。 |
@@ -133,7 +133,7 @@ fun ScheduleRangeExample(
 - **禁用与无障碍**：`enabled = false` 时关闭触摸、键盘与无障碍点击（每个标签具有 `Role.Tab` 与 `selected` 语义），若在触摸过程中被禁用会自动收尾释放；键盘焦点支持 `Enter`、`Spacebar` 与方向键中心键激活。
 - **RTL 支持**：RTL 布局自动镜像视觉排列与触摸命中方向，回调与 `selectedIndex` 仍保持传入 `labels` 的原始索引顺序。
 - **材质与渲染器**：透明模糊模式需要独立的单主体 `CouiFloatingRenderer.standalone()`（节点移除时自动释放动画）；若在组件内部创建且运行环境初始化失败，异常会向上传播。背景源搭建与离屏细节见[背景采样](../effects/backdrop.md)。
-- **低版本传入 `backdrop`**：API 31–33 传入非空 `backdrop` 会抛出 `IllegalStateException`；编译期不再拦截，宿主须先用 `Build.VERSION.SDK_INT >= 34` 判断，低版本传 `null` 走普通填色。
+- **低版本传入 `backdrop`**：入口未标 `@RequiresApi(34)`，API 31–33 传入非空 `backdrop` 会在运行时抛出 `IllegalStateException`；启用透明模糊前须判断 `Build.VERSION.SDK_INT >= 34`，低版本传 `null` 走普通填色。
 
 ## 源码与完整示例
 

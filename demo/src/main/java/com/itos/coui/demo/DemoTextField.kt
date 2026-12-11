@@ -1,7 +1,6 @@
 package com.itos.coui.demo
 
 import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -180,11 +179,15 @@ private fun TextFieldModeSegmentedBar(
     onSelected: (Int) -> Unit,
     labels: List<String>,
 ) {
-    if (Build.VERSION.SDK_INT >= 34) {
-        FloatingTextFieldModeBar(dark, selectedTab, onSelected, labels)
-        return
-    }
+    val renderer = if (Build.VERSION.SDK_INT >= 34) {
+        remember { runCatching { CouiFloatingRenderer.standalone() }.getOrNull() }
+    } else null
+    val backdrop = if (renderer != null) rememberCouiBackdrop() else null
+    val pageColors = if (backdrop != null) CouiPageDefaults.themeColors(dark) else null
     Box(Modifier.fillMaxWidth().padding(top = CouiPageDefaults.groupSpacing)) {
+        if (backdrop != null && pageColors != null) {
+            Box(Modifier.matchParentSize().couiBackdrop(backdrop).background(pageColors.background))
+        }
         SegmentedControl(
             modifier = Modifier
                 .fillMaxWidth()
@@ -192,32 +195,7 @@ private fun TextFieldModeSegmentedBar(
             labels = labels,
             selectedIndex = selectedTab,
             onSelected = onSelected,
-            dark = dark,
-        )
-    }
-}
-
-@RequiresApi(34)
-@Composable
-private fun FloatingTextFieldModeBar(
-    dark: Boolean,
-    selectedTab: Int,
-    onSelected: (Int) -> Unit,
-    labels: List<String>,
-) {
-    val pageColors = CouiPageDefaults.themeColors(dark)
-    val backdrop = rememberCouiBackdrop()
-    val renderer = remember { runCatching { CouiFloatingRenderer.standalone() }.getOrNull() }
-    Box(Modifier.fillMaxWidth().padding(top = CouiPageDefaults.groupSpacing)) {
-        Box(Modifier.matchParentSize().couiBackdrop(backdrop).background(pageColors.background))
-        SegmentedControl(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = CouiPageDefaults.horizontalMargin, vertical = 4.dp),
-            labels = labels,
-            selectedIndex = selectedTab,
-            onSelected = onSelected,
-            backdrop = if (renderer != null) backdrop else null,
+            backdrop = backdrop,
             dark = dark,
             renderer = renderer,
         )

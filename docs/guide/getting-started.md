@@ -177,7 +177,7 @@ fun PageContent(
 | --- | --- |
 | 依赖解析失败或 Compose 编译失败 | 检查 `settings.gradle.kts` 是否配置所选渠道的仓库、对应版本是否可下载，以及模块是否启用 `buildFeatures.compose`。源码接入时检查版本目录依赖、插件别名与 `DynamicAnimation` 解析版本。 |
 | 组件显示了，但背景材质不对或无模糊 | 核对设备系统版本（API 33+/34+）；确认背景源覆盖不透明内容且组件位于源节点**之外**；材质弹窗还须传入 `material` 与宿主窗口背景源。 |
-| 低版本设备调用高版本组件崩溃 | 确认调用 `Fab`、`NavigationBar`、`TopAppBarButton`、`ChipTab` 等 `@RequiresApi(34)` 入口前已判断 `Build.VERSION.SDK_INT >= 34`；向 `Button` / `SegmentedControl` 传非空 `backdrop` 前同样须判断，`SegmentedControl` 在 API 31–33 抛 `IllegalStateException`。 |
+| 低版本设备调用高版本组件崩溃 | 确认调用 `Fab`、`NavigationBar`、`TopAppBarButton`、`ChipTab` 等 `@RequiresApi(34)` 入口前已判断 `Build.VERSION.SDK_INT >= 34`；向 `Button` / `SegmentedControl` 传入非空 `backdrop` 前同样须判断，低版本均抛出 `IllegalStateException`。 |
 
 也可在 [Demo](demo.md) 中查看对应组件的完整运行示例。
 

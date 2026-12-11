@@ -2,6 +2,7 @@ package com.itos.coui.segmentbutton
 
 import android.graphics.Paint
 import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -151,13 +152,17 @@ fun SegmentedControl(
     val contour = remember(contourEnabled) {
         if (contourEnabled && Build.VERSION.SDK_INT >= 33) CouiContour(style = CouiContourStyle.Button) else null
     }
-    val edgePaint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
+    val edgePaint = if (contour != null) remember { Paint(Paint.ANTI_ALIAS_FLAG) } else null
     val indicatorShape = remember { CouiShape(999.dp, 2f) }
     val indicatorDrawing = remember(density, rtl) { SegmentIndicatorDrawing() }
     val contentLayer = if (backdrop != null) rememberGraphicsLayer() else null
-    val material = remember(dark, themeTint) { CouiSegmentedControlDefaults.material(dark).copy(themeTint = themeTint) }
+    val material = if (backdrop != null) {
+        remember(dark, themeTint) { CouiSegmentedControlDefaults.material(dark).copy(themeTint = themeTint) }
+    } else null
     val labelColor = textStyle.color.takeOrElse { CouiTheme.colorSchemeFor(dark).onSurface }
-    val shadow = remember { CouiFloatingShadow(0f, Color.Transparent, 0f, 0f, 0f, Color.Transparent, Rect.Zero, 0f) }
+    val shadow = if (backdrop != null) {
+        remember { CouiFloatingShadow(0f, Color.Transparent, 0f, 0f, 0f, Color.Transparent, Rect.Zero, 0f) }
+    } else null
     val (lightInput, light) = if (backdrop != null) {
         rememberCouiSpotlight(enabled, SpotlightPreset.OpaqueMedium2, dark,
             noise = CouiSegmentedControlDefaults.spotlightNoise(dark),
@@ -202,16 +207,22 @@ fun SegmentedControl(
         LaunchedEffect(session.preview, geometry) { motion.select(session.preview, geometry, density.density) }
         var bounds by remember { mutableStateOf(IntSize.Zero) }
         val surface = if (backdrop != null && Build.VERSION.SDK_INT >= 34) {
-            Modifier.couiFloatingSurface(backdrop, checkNotNull(renderer), material, shadow, CouiCapsuleShape,
-                checkNotNull(contentLayer), contourEnabled, foregroundComposition = true, beforeContent = { clip ->
+            Modifier.couiFloatingSurface(backdrop, checkNotNull(renderer), checkNotNull(material), checkNotNull(shadow),
+                CouiCapsuleShape, checkNotNull(contentLayer), contourEnabled, foregroundComposition = true,
+                beforeContent = { clip ->
                     withTransform({
                         translate(touch.translationX.value, touch.translationY.value)
                         scale(touch.scaleX.value + press.scale.value - 1f,
                             touch.scaleY.value + press.scale.value - 1f, center)
                     }) {
                         clipPath(clip) {
-                            drawSegmentIndicator(motion.rect(geometry, indicatorPress.scale.value), geometry.height,
-                                indicatorShape, indicatorDrawing, contour, edgePaint, dark, indicatorColor)
+                            val rect = motion.rect(geometry, indicatorPress.scale.value)
+                            drawSegmentIndicator(rect, geometry.height, indicatorShape, indicatorDrawing,
+                                dark, indicatorColor) {
+                                if (Build.VERSION.SDK_INT >= 33 && contour != null && edgePaint != null) {
+                                    drawSegmentIndicatorContour(rect, contour, edgePaint, dark)
+                                }
+                            }
                             // 直接混合已绘制材质，不能先写进透明内容层。
                             light?.invoke(this)
                         }
@@ -223,16 +234,19 @@ fun SegmentedControl(
                     scaleY = touch.scaleY.value + press.scale.value - 1f, cornerWeight = 1f)
             }
         } else Modifier
-        Box(Modifier.width(with(density) { actualWidth.toDp() }).fillMaxHeight()
-            .onSizeChanged { bounds = it }.selectableGroup()
-            .pointerInput(session) {
+        val lightReset = if (backdrop != null) {
+            Modifier.pointerInput(session) {
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
                         if (event.changes.any { it.pressed && !it.previousPressed }) session.allowLight = true
                     }
                 }
-            }.then(lightInput).then(surface)) {
+            }
+        } else Modifier
+        Box(Modifier.width(with(density) { actualWidth.toDp() }).fillMaxHeight()
+            .onSizeChanged { bounds = it }.selectableGroup()
+            .then(lightReset).then(lightInput).then(surface)) {
             val content = if (contentLayer != null) {
                 Modifier.drawWithContent { contentLayer.record { this@drawWithContent.drawContent() } }
             } else {
@@ -243,7 +257,7 @@ fun SegmentedControl(
                         clipPath(background) {
                             drawRect(containerColor)
                             drawSegmentIndicator(motion.rect(geometry, indicatorPress.scale.value), geometry.height,
-                                indicatorShape, indicatorDrawing, null, edgePaint, dark, indicatorColor)
+                                indicatorShape, indicatorDrawing, dark, indicatorColor)
                         }
                         drawContent()
                     }
@@ -253,7 +267,7 @@ fun SegmentedControl(
                 translationX = touch.translationX.value; translationY = touch.translationY.value
                 scaleX = touch.scaleX.value + press.scale.value - 1f
                 scaleY = touch.scaleY.value + press.scale.value - 1f
-            }.onGloballyPositioned { lightCoordinates = it }
+            }.then(if (backdrop != null) Modifier.onGloballyPositioned { lightCoordinates = it } else Modifier)
                 .then(content).clip(if (backdrop != null) CouiCapsuleShape else indicatorShape)) {
                 Row(Modifier.fillMaxSize().padding(horizontal = with(density) { padding.toDp() })
                     .onGloballyPositioned { inputCoordinates = it }
@@ -389,9 +403,16 @@ private class SegmentIndicatorDrawing {
     }
 }
 
-/** 原厂指示器的专属径向投影；轮廓仍复用公共 Drawable 后端。contour 仅在 API 34+ 的透明模糊模式传入。 */
-private fun DrawScope.drawSegmentIndicator(rect: Rect, containerHeight: Float, shape: CouiShape,
-    drawing: SegmentIndicatorDrawing, contour: CouiContour?, paint: Paint, dark: Boolean, color: Color) {
+/** 原厂指示器的专属径向投影；轮廓光由透明模糊分支通过 [overlay] 叠绘。 */
+private inline fun DrawScope.drawSegmentIndicator(
+    rect: Rect,
+    containerHeight: Float,
+    shape: CouiShape,
+    drawing: SegmentIndicatorDrawing,
+    dark: Boolean,
+    color: Color,
+    crossinline overlay: DrawScope.() -> Unit = {},
+) {
     if (rect.width <= 0f || rect.height <= 0f) return
     drawing.update(rect.size, shape, this)
     translate(rect.left, rect.top) {
@@ -403,11 +424,15 @@ private fun DrawScope.drawSegmentIndicator(rect: Rect, containerHeight: Float, s
         }
         clipPath(drawing.path) {
             drawRect(color, size = rect.size)
-            if (contour != null && Build.VERSION.SDK_INT >= 33) {
-                paint.shader = contour.shader(rect.size, density, rect.height / 2f, 2f, Color.Transparent,
-                    0f, if (dark) .15f else .8f, 1f, 1.8f * density)
-                drawIntoCanvas { canvas -> canvas.nativeCanvas.drawRect(0f, 0f, rect.width, rect.height, paint) }
-            }
+            overlay()
         }
     }
+}
+
+/** 透明模糊指示器的 CAPSULE_10 轮廓，复用公共 Drawable 后端并隔离 API 33 Shader 符号。 */
+@RequiresApi(33)
+private fun DrawScope.drawSegmentIndicatorContour(rect: Rect, contour: CouiContour, paint: Paint, dark: Boolean) {
+    paint.shader = contour.shader(rect.size, density, rect.height / 2f, 2f, Color.Transparent,
+        0f, if (dark) .15f else .8f, 1f, 1.8f * density)
+    drawIntoCanvas { canvas -> canvas.nativeCanvas.drawRect(0f, 0f, rect.width, rect.height, paint) }
 }
