@@ -172,16 +172,14 @@ Box {
 
 ## SegmentedControl
 
-**API 34+**。`Group` 或 `BottomSheet` 卡片内省略 `backdrop` 用填色分段；API 31–33 降级为单选 `Item + RadioButton`：
+普通填色 **API 31+**；传非空 `backdrop` 的透明模糊 **API 34+**，低版本传入抛 `IllegalStateException`。`Group` 或 `BottomSheet` 卡片内省略 `backdrop`：
 
 ```kotlin
-if (Build.VERSION.SDK_INT >= 34) {
-    SegmentedControl(Modifier.fillMaxWidth().padding(20.dp, 12.dp), labels = options.map { it.label },
-        selectedIndex = options.indexOfFirst { it.id == draftId }, onSelected = { draftId = options[it].id })
-} else { /* 渲染单选 Item + RadioButton */ }
+SegmentedControl(Modifier.fillMaxWidth().padding(20.dp, 12.dp), labels = options.map { it.label },
+    selectedIndex = options.indexOfFirst { it.id == draftId }, onSelected = { draftId = options[it].id })
 ```
 
-仅直接贴在图片、渐变或面板底图上且需透出变化时，才传兄弟 `backdrop` + 独立 `CouiFloatingRenderer.standalone()`（失败回退填色）。
+仅直接贴在图片、渐变或面板底图上且需透出变化时，才传兄弟 `backdrop` + 独立 `CouiFloatingRenderer.standalone()`（失败回退填色）；省略 `renderer` 时也须自行确保 `Build.VERSION.SDK_INT >= 34`。
 **避坑**：卡片内勿传 `rememberCouiSheetSurfaceBackdrop()`（透出卡片背后色）；`labels` 非空且 `selectedIndex` 须有效（删项前先修正）。
 
 ## WheelPicker 与 CalendarPicker

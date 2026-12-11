@@ -47,7 +47,7 @@ internal fun SegmentedControlSample(dark: Boolean) {
     } else {
         Group {
             Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
-                Text(stringResource(R.string.requires_api_34), color = colors.summary,
+                Text(stringResource(R.string.segment_floating_requires_api_34), color = colors.summary,
                     style = MaterialTheme.typography.bodySmall)
             }
         }

@@ -1,6 +1,5 @@
 package com.itos.coui.demo
 
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -193,22 +192,17 @@ private fun HalfSheetSample(
         Group(footer = stringResource(R.string.sheet_half_usage)) {
             blurControl()
             Divider()
-            if (Build.VERSION.SDK_INT >= 34) {
-                var selected by rememberSaveable { mutableIntStateOf(0) }
-                SegmentedControl(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
-                    labels = listOf(
-                        stringResource(R.string.segment_all),
-                        stringResource(R.string.segment_current_week),
-                        stringResource(R.string.segment_not_scheduled),
-                    ),
-                    selectedIndex = selected,
-                    onSelected = { selected = it },
-                )
-            } else {
-                Text(stringResource(R.string.requires_api_34), Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            var selected by rememberSaveable { mutableIntStateOf(0) }
+            SegmentedControl(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                labels = listOf(
+                    stringResource(R.string.segment_all),
+                    stringResource(R.string.segment_current_week),
+                    stringResource(R.string.segment_not_scheduled),
+                ),
+                selectedIndex = selected,
+                onSelected = { selected = it },
+            )
         }
     }
 }

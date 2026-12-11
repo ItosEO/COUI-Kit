@@ -10,7 +10,7 @@
 | 放置位置 | 推荐用法 | 渲染与依赖 |
 | --- | --- | --- |
 | `Group` 内或纯色卡片内 | 省略 `backdrop`（默认 `null`） | 使用普通填色（俗称“不透明模式”，颜色仍按预设保留透明度），不采样背景，也不创建模糊材质与 `renderer` |
-| 直接放在页面背景或图案之上 | 传入 `backdrop`（及可选 `renderer`） | 使用透明模糊材质，要求 `backdrop` 覆盖完整采样范围的不透明 SDR 背景且不含选择器自身 |
+| 直接放在页面背景或图案之上 | 传入 `backdrop`（及可选 `renderer`） | 使用透明模糊材质，要求 **API 34+**；`backdrop` 须覆盖完整采样范围的不透明 SDR 背景且不含选择器自身 |
 
 ## 基本用法
 
@@ -19,7 +19,6 @@
 省略 `backdrop` 直接放入 `Group` 内即可，`labels` 来自宿主字符串资源，并在 `onSelected` 中更新选中下标：
 
 ~~~kotlin
-@RequiresApi(34)
 @Composable
 fun RangeInGroupExample(
     modifier: Modifier = Modifier,
@@ -134,6 +133,7 @@ fun ScheduleRangeExample(
 - **禁用与无障碍**：`enabled = false` 时关闭触摸、键盘与无障碍点击（每个标签具有 `Role.Tab` 与 `selected` 语义），若在触摸过程中被禁用会自动收尾释放；键盘焦点支持 `Enter`、`Spacebar` 与方向键中心键激活。
 - **RTL 支持**：RTL 布局自动镜像视觉排列与触摸命中方向，回调与 `selectedIndex` 仍保持传入 `labels` 的原始索引顺序。
 - **材质与渲染器**：透明模糊模式需要独立的单主体 `CouiFloatingRenderer.standalone()`（节点移除时自动释放动画）；若在组件内部创建且运行环境初始化失败，异常会向上传播。背景源搭建与离屏细节见[背景采样](../effects/backdrop.md)。
+- **低版本传入 `backdrop`**：API 31–33 传入非空 `backdrop` 会抛出 `IllegalStateException`；编译期不再拦截，宿主须先用 `Build.VERSION.SDK_INT >= 34` 判断，低版本传 `null` 走普通填色。
 
 ## 源码与完整示例
 

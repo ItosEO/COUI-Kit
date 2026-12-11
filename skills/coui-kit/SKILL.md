@@ -10,7 +10,7 @@ description: 在 Android Jetpack Compose 应用接入或使用 COUI-Kit（组件
 ## 全局红线
 
 1. **API 门槛**：库 `minSdk = 31`。调用前判断 `Build.VERSION.SDK_INT`：
-   - **API 34+**：`NavigationBar`、`Fab`、`TopAppBarButton`、`TopAppBarSearch`、`ChipTab`、`ChipTabRow`、`SegmentedControl`、`Button(backdrop != null)`、`MessageInputBar`、`couiShadow`、`CouiFloatingRenderer`、`CouiShadowRenderer`（低版本保留宿主等价入口）。
+   - **API 34+**：`NavigationBar`、`Fab`、`TopAppBarButton`、`TopAppBarSearch`、`ChipTab`、`ChipTabRow`、`SegmentedControl(backdrop != null)`、`Button(backdrop != null)`、`MessageInputBar`、`couiShadow`、`CouiFloatingRenderer`、`CouiShadowRenderer`（低版本保留宿主等价入口）。
    - **API 33+**：`RuntimeShader` 渐进模糊、轮廓光、`ConicGlowProgressBar`、`CouiConicProgressRenderer`、`CouiMetaballRenderer`、弹窗与面板材质。
 2. **背景源分流**：顶栏、底栏、`Fab`、搜索、输入栏用**正文源**（COUI `Scaffold` 自动提供；第三方容器挂 `.couiBackdrop`）。`Menu`、`Dialog`、`BottomSheet` 用**窗口源**（`Scaffold` 不提供，根部挂 `ProvideCouiMenuBackdrop`）。**禁止自采样。**
 3. **M3 适配两步**：引 `coui-material3` 后，在 `Application.onCreate()` 调一次 `Coui.initialize(defaultStyle = CouiMaterial3Style())`。支持独立切深浅色时，同步提供 `LocalCouiDarkTheme`。

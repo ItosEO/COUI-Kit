@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -155,30 +154,17 @@ internal fun TextFieldSample(dark: Boolean) {
     )
 
     Column(Modifier.fillMaxWidth()) {
-        if (Build.VERSION.SDK_INT >= 34) {
-            TextFieldModeSegmentedBar(
-                dark = dark,
-                selectedTab = selectedTab,
-                onSelected = {
-                    if (selectedTab != it) {
-                        focus.clearFocus()
-                        selectedTab = it
-                    }
-                },
-                labels = tabLabels,
-            )
-        } else {
-            TextFieldModeFallbackGroup(
-                selectedTab = selectedTab,
-                onSelected = {
-                    if (selectedTab != it) {
-                        focus.clearFocus()
-                        selectedTab = it
-                    }
-                },
-                labels = tabLabels,
-            )
-        }
+        TextFieldModeSegmentedBar(
+            dark = dark,
+            selectedTab = selectedTab,
+            onSelected = {
+                if (selectedTab != it) {
+                    focus.clearFocus()
+                    selectedTab = it
+                }
+            },
+            labels = tabLabels,
+        )
         if (selectedTab == 0) {
             FilledTextFieldTab(dark = dark)
         } else {
@@ -187,9 +173,33 @@ internal fun TextFieldSample(dark: Boolean) {
     }
 }
 
-@RequiresApi(34)
 @Composable
 private fun TextFieldModeSegmentedBar(
+    dark: Boolean,
+    selectedTab: Int,
+    onSelected: (Int) -> Unit,
+    labels: List<String>,
+) {
+    if (Build.VERSION.SDK_INT >= 34) {
+        FloatingTextFieldModeBar(dark, selectedTab, onSelected, labels)
+        return
+    }
+    Box(Modifier.fillMaxWidth().padding(top = CouiPageDefaults.groupSpacing)) {
+        SegmentedControl(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = CouiPageDefaults.horizontalMargin, vertical = 4.dp),
+            labels = labels,
+            selectedIndex = selectedTab,
+            onSelected = onSelected,
+            dark = dark,
+        )
+    }
+}
+
+@RequiresApi(34)
+@Composable
+private fun FloatingTextFieldModeBar(
     dark: Boolean,
     selectedTab: Int,
     onSelected: (Int) -> Unit,
@@ -211,26 +221,6 @@ private fun TextFieldModeSegmentedBar(
             dark = dark,
             renderer = renderer,
         )
-    }
-}
-
-@Composable
-private fun TextFieldModeFallbackGroup(
-    selectedTab: Int,
-    onSelected: (Int) -> Unit,
-    labels: List<String>,
-) {
-    Group {
-        Column(Modifier.selectableGroup()) {
-            labels.forEachIndexed { index, label ->
-                if (index > 0) Divider()
-                DemoSelectPreference(
-                    title = label,
-                    selected = selectedTab == index,
-                    onSelect = { onSelected(index) },
-                )
-            }
-        }
     }
 }
 

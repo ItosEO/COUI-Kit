@@ -1,6 +1,5 @@
 package com.itos.coui.segmentbutton
 
-import android.annotation.SuppressLint
 import android.graphics.Paint
 import android.os.Build
 import androidx.compose.foundation.focusable
@@ -114,7 +113,6 @@ import kotlin.math.roundToInt
  * 从选中项或移动中的指示器起拖，越过横向阈值后持续持有手势；此前的纵向拖动可由页面接管。
  * themeTint 为透明模糊模式的材质染色基准色（强度由库统一控制，透明关闭；普通填色模式忽略）。
  */
-@SuppressLint("NewApi")
 @Composable
 fun SegmentedControl(
     modifier: Modifier = Modifier,
@@ -129,7 +127,8 @@ fun SegmentedControl(
     textStyle: TextStyle = CouiSegmentedControlDefaults.textStyle(),
     containerColor: Color = CouiSegmentedControlDefaults.containerColor(dark),
     indicatorColor: Color = CouiSegmentedControlDefaults.indicatorColor(dark),
-    renderer: CouiFloatingRenderer? = if (backdrop != null) remember { CouiFloatingRenderer.standalone() } else null,
+    renderer: CouiFloatingRenderer? =
+        if (backdrop != null && Build.VERSION.SDK_INT >= 34) remember { CouiFloatingRenderer.standalone() } else null,
     themeTint: Color = CouiTheme.materialTintFor(dark),
 ) {
     check(backdrop == null || Build.VERSION.SDK_INT >= 34) { "分段选择器背景模糊材质要求 Android 14 或更高版本" }
@@ -149,7 +148,9 @@ fun SegmentedControl(
     val indicatorPress = rememberCouiPressMotion()
     val labelPresses = labels.indices.map { key(it) { rememberCouiPressMotion() } }
     val contourEnabled = backdrop != null && LocalCouiContourGlowEnabled.current
-    val contour = remember(contourEnabled) { if (contourEnabled) CouiContour(style = CouiContourStyle.Button) else null }
+    val contour = remember(contourEnabled) {
+        if (contourEnabled && Build.VERSION.SDK_INT >= 33) CouiContour(style = CouiContourStyle.Button) else null
+    }
     val edgePaint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
     val indicatorShape = remember { CouiShape(999.dp, 2f) }
     val indicatorDrawing = remember(density, rtl) { SegmentIndicatorDrawing() }
@@ -200,7 +201,7 @@ fun SegmentedControl(
         }
         LaunchedEffect(session.preview, geometry) { motion.select(session.preview, geometry, density.density) }
         var bounds by remember { mutableStateOf(IntSize.Zero) }
-        val surface = if (backdrop != null) {
+        val surface = if (backdrop != null && Build.VERSION.SDK_INT >= 34) {
             Modifier.couiFloatingSurface(backdrop, checkNotNull(renderer), material, shadow, CouiCapsuleShape,
                 checkNotNull(contentLayer), contourEnabled, foregroundComposition = true, beforeContent = { clip ->
                     withTransform({
@@ -389,7 +390,6 @@ private class SegmentIndicatorDrawing {
 }
 
 /** 原厂指示器的专属径向投影；轮廓仍复用公共 Drawable 后端。contour 仅在 API 34+ 的透明模糊模式传入。 */
-@SuppressLint("NewApi")
 private fun DrawScope.drawSegmentIndicator(rect: Rect, containerHeight: Float, shape: CouiShape,
     drawing: SegmentIndicatorDrawing, contour: CouiContour?, paint: Paint, dark: Boolean, color: Color) {
     if (rect.width <= 0f || rect.height <= 0f) return
@@ -403,8 +403,8 @@ private fun DrawScope.drawSegmentIndicator(rect: Rect, containerHeight: Float, s
         }
         clipPath(drawing.path) {
             drawRect(color, size = rect.size)
-            contour?.let {
-                paint.shader = it.shader(rect.size, density, rect.height / 2f, 2f, Color.Transparent,
+            if (contour != null && Build.VERSION.SDK_INT >= 33) {
+                paint.shader = contour.shader(rect.size, density, rect.height / 2f, 2f, Color.Transparent,
                     0f, if (dark) .15f else .8f, 1f, 1.8f * density)
                 drawIntoCanvas { canvas -> canvas.nativeCanvas.drawRect(0f, 0f, rect.width, rect.height, paint) }
             }
