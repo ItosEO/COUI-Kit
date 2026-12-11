@@ -1,7 +1,6 @@
 package com.itos.coui.demo
 
 import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -155,30 +153,17 @@ internal fun TextFieldSample(dark: Boolean) {
     )
 
     Column(Modifier.fillMaxWidth()) {
-        if (Build.VERSION.SDK_INT >= 34) {
-            TextFieldModeSegmentedBar(
-                dark = dark,
-                selectedTab = selectedTab,
-                onSelected = {
-                    if (selectedTab != it) {
-                        focus.clearFocus()
-                        selectedTab = it
-                    }
-                },
-                labels = tabLabels,
-            )
-        } else {
-            TextFieldModeFallbackGroup(
-                selectedTab = selectedTab,
-                onSelected = {
-                    if (selectedTab != it) {
-                        focus.clearFocus()
-                        selectedTab = it
-                    }
-                },
-                labels = tabLabels,
-            )
-        }
+        TextFieldModeSegmentedBar(
+            dark = dark,
+            selectedTab = selectedTab,
+            onSelected = {
+                if (selectedTab != it) {
+                    focus.clearFocus()
+                    selectedTab = it
+                }
+            },
+            labels = tabLabels,
+        )
         if (selectedTab == 0) {
             FilledTextFieldTab(dark = dark)
         } else {
@@ -187,7 +172,6 @@ internal fun TextFieldSample(dark: Boolean) {
     }
 }
 
-@RequiresApi(34)
 @Composable
 private fun TextFieldModeSegmentedBar(
     dark: Boolean,
@@ -195,11 +179,15 @@ private fun TextFieldModeSegmentedBar(
     onSelected: (Int) -> Unit,
     labels: List<String>,
 ) {
-    val pageColors = CouiPageDefaults.themeColors(dark)
-    val backdrop = rememberCouiBackdrop()
-    val renderer = remember { runCatching { CouiFloatingRenderer.standalone() }.getOrNull() }
+    val renderer = if (Build.VERSION.SDK_INT >= 34) {
+        remember { runCatching { CouiFloatingRenderer.standalone() }.getOrNull() }
+    } else null
+    val backdrop = if (renderer != null) rememberCouiBackdrop() else null
+    val pageColors = if (backdrop != null) CouiPageDefaults.themeColors(dark) else null
     Box(Modifier.fillMaxWidth().padding(top = CouiPageDefaults.groupSpacing)) {
-        Box(Modifier.matchParentSize().couiBackdrop(backdrop).background(pageColors.background))
+        if (backdrop != null && pageColors != null) {
+            Box(Modifier.matchParentSize().couiBackdrop(backdrop).background(pageColors.background))
+        }
         SegmentedControl(
             modifier = Modifier
                 .fillMaxWidth()
@@ -207,30 +195,10 @@ private fun TextFieldModeSegmentedBar(
             labels = labels,
             selectedIndex = selectedTab,
             onSelected = onSelected,
-            backdrop = if (renderer != null) backdrop else null,
+            backdrop = backdrop,
             dark = dark,
             renderer = renderer,
         )
-    }
-}
-
-@Composable
-private fun TextFieldModeFallbackGroup(
-    selectedTab: Int,
-    onSelected: (Int) -> Unit,
-    labels: List<String>,
-) {
-    Group {
-        Column(Modifier.selectableGroup()) {
-            labels.forEachIndexed { index, label ->
-                if (index > 0) Divider()
-                DemoSelectPreference(
-                    title = label,
-                    selected = selectedTab == index,
-                    onSelect = { onSelected(index) },
-                )
-            }
-        }
     }
 }
 

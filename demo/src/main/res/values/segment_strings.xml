@@ -9,4 +9,5 @@
     <string name="segment_enabled">Enable selection</string>
     <string name="segment_small">Compact size</string>
     <string name="segment_commit_on_release">Commit on release</string>
+    <string name="segment_floating_requires_api_34">The transparent blur samples require Android 14 (API 34); the plain fill below works from API 31.</string>
 </resources>

@@ -9,4 +9,5 @@
     <string name="segment_enabled">启用选择</string>
     <string name="segment_small">紧凑尺寸</string>
     <string name="segment_commit_on_release">抬手时提交</string>
+    <string name="segment_floating_requires_api_34">透明模糊示例需要 Android 14（API 34），下方为 API 31+ 可用的普通填色。</string>
 </resources>
