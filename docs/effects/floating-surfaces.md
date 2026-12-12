@@ -5,8 +5,8 @@
 - **平台门槛**：全部接口要求 Android 14（**API 34**）及以上，并需要覆盖**不透明 SDR 页面**的 `CouiBackdrop` 背景源。
 - **公开入口**：
   - **渲染器**：`CouiFloatingRenderer`（`standalone()`、`pair()` 或默认三主体构造）。
-  - **绘制 Modifier**：`Modifier.couiFloatingSurface`（1 主体）、`Modifier.couiFloatingPair`（2 主体）、`Modifier.couiFloatingSurfaces`（3 主体）。
-  - **配置与几何数据**：`CouiFloatingMaterial`、`CouiFloatingShadow`、`CouiFloatingSurface`。
+  - **绘制 Modifier**：`Modifier.couiFloatingSurface`（1 主体）、`Modifier.couiFloatingPair`（2 主体）、`Modifier.couiFloatingSurfaces`（3 主体）、`Modifier.couiGlassPanel`（单主体玻璃面板便捷入口）。
+  - **配置与几何数据**：`CouiFloatingMaterial`、`CouiFloatingShadow`、`CouiFloatingSurface`、`CouiGlassPanelDefaults`。
 
 ## 选择主体数量
 
@@ -84,6 +84,34 @@ fun FloatingSurfaceSample(
 2. **禁止跨节点复用**：传入的 `renderer`、`contentLayer` 与返回的 `Modifier` 共同绑定当前绘制节点，第二个节点须单独装配；不可变配置（如 `CouiFloatingMaterial`、`CouiFloatingShadow`）可以复用。
 3. **禁止外层裁剪投影**：`couiFloatingSurface` 不改变布局测量，内容路径、投影溢出与材质 patch 按各自层序绘制，切勿在外层添加 `clip` 把投影与外光晕一并裁掉。
 
+## 玻璃面板便捷入口
+
+对固定尺寸、不需要按压形变或缩放的单主体容器（弹窗、浮窗、面板），可直接使用 `Modifier.couiGlassPanel`。它在当前节点内自持渲染器、内容图层与包围盒并复用上述单主体装配，宿主只需提供容器内容：
+
+~~~kotlin
+@RequiresApi(34)
+@Composable
+fun GlassPanelSample(backdrop: CouiBackdrop) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(116.dp)
+            .couiGlassPanel(backdrop = backdrop),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("Glass panel preview")
+    }
+}
+~~~
+
+参数与失败语义：
+
+- **`backdrop` / `renderer`**：环境依赖放在外观参数之前；`backdrop` 省略时读取 COUI Scaffold 提供的独立栏位，没有采样源时在入口处以简体中文说明失败。`renderer` 默认在当前节点通过 `CouiFloatingRenderer.standalone()` 新建，构造失败直接传给宿主；需要展示替代 UI 时由宿主自行 `runCatching` 构造并传入，两个入口共用同一后端。
+- **`dark` / `shape` / `material` / `shadow`**：省略材质与投影时委托预设（`CouiGlassPanelDefaults` 作装配层转发：材质颜色与模糊半径取原厂 BottomSheet 面板系数并带 4dp 外扩，边缘与内晕按面板面积提高，投影取底栏透明投影的非胶囊分支），省略状态时不要求宿主拼装系统判断或 Defaults 工厂。默认 `shape` 为 `CouiShape(24.dp, 3f)`；使用 `CouiShape` 时圆角半径与权重自动同步到浮动表面，任意 `Shape` 的圆角按短边默认处理。宽面板默认使用矩形轮廓映射的边缘高光衰减，胶囊与小圆面请显式传入对应的 `strokeType` 材质。
+- **`contourGlowEnabled` / `foregroundComposition` / `alpha`**：延续浮动表面的轮廓光开关与透明度语义，`alpha` 必须是 0 到 1 之间的有限值。`foregroundComposition` 默认开启，此时材质与光晕仅输出透明前景并叠加到已绘制页面，前提与单主体相同：背景源须覆盖不透明 SDR 页面且不含当前面板；背景无法覆盖完整页面时应关闭并改用完整的目标合成。
+- **纯模糊不需要本入口**：只需采样模糊、不需要玻璃表面（两层混色、轮廓光与融合投影）的容器应直接使用[背景采样](backdrop.md)的 `drawCouiBackdrop` 模糊效果，不必装配渲染器。
+- **静态帧喂入**：`backdrop` 的来源不限于实时录制的节点子树；宿主可用 `rememberCouiBackdrop(drawSource = { ... })` 把已捕获的静态帧画进采样源，再由本入口逐帧采样，视频等独立图层输出不需要改走纹理路径。动态结果仍取决于宿主提供的源内容是否随帧更新。
+
 ## 几何与绘制
 
 ### 输入参数、单位与坐标系
@@ -111,7 +139,7 @@ fun FloatingSurfaceSample(
 
 ## 公开入口
 
-- **渲染器、配置与 Modifier**：[CouiFloatingSurfaces.kt](../../coui/src/main/java/com/itos/coui/effect/CouiFloatingSurfaces.kt)
+- **渲染器、配置与 Modifier**：[CouiFloatingSurfaces.kt](../../coui/src/main/java/com/itos/coui/effect/CouiFloatingSurfaces.kt)、[CouiGlassPanel.kt](../../coui/src/main/java/com/itos/coui/effect/CouiGlassPanel.kt)
 - **几何与分组计算**：[CouiFloatingGeometry.kt](../../coui/src/main/java/com/itos/coui/effect/CouiFloatingGeometry.kt)
 - **组件完整装配参考**：[Fab.kt](../../coui/src/main/java/com/itos/coui/floatingactionbutton/Fab.kt)、[SearchBar.kt](../../coui/src/main/java/com/itos/coui/search/SearchBar.kt)
 - **无背景采样的横向融合**：[横向双主体融合](metaball.md)

@@ -45,7 +45,7 @@ Box(Modifier.size(160.dp, 56.dp)
     .background(surfaceColor, CouiCapsuleShape))
 ```
 
-- **浮动表面（API 34+）**：优先用 `Fab`、`NavigationBar`、`SearchBar`。改色须同步更新 `material`、`shadow` 与 `LocalCouiContourGlowEnabled.current`。自绘单主体用 `CouiFloatingRenderer.standalone()` + `couiFloatingSurface`，双/三主体用 `CouiFloatingRenderer()` + `couiFloatingPair`/`couiFloatingSurfaces`；两类不可混用，逐节点独立创建。
+- **浮动表面（API 34+）**：优先用 `Fab`、`NavigationBar`、`SearchBar`。改色须同步更新 `material`、`shadow` 与 `LocalCouiContourGlowEnabled.current`。自绘单主体用 `CouiFloatingRenderer.standalone()` + `couiFloatingSurface`，双/三主体用 `CouiFloatingRenderer()` + `couiFloatingPair`/`couiFloatingSurfaces`；两类不可混用，逐节点独立创建。固定尺寸的单主体容器（弹窗、浮窗）可用便捷入口 `Modifier.couiGlassPanel`——它自持 renderer、内容层与包围盒，默认材质/投影委托底栏预设，外层禁止裁剪。
 
 ## 点击反馈、回弹与融合
 
