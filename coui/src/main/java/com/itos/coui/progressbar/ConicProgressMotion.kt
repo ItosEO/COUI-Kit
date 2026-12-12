@@ -108,20 +108,20 @@ internal class ConicProgressMotion {
             cancelPlaybackMotion()
             seek.snapTo(start)
             labelProgress = start
-            catchingUp = abs(target.coerceIn(0f, 1f) - start) > 1f / CouiConicProgressDefaults.seekUnits
+            catchingUp = abs(target.coerceIn(0f, 1f) - start) > 1f / CouiProgressBarDefaults.seekUnits
         }
         val clamped = target.coerceIn(0f, 1f)
         if (!animate) {
             seek.snapTo(clamped)
             labelProgress = quantizeSeek(clamped)
         } else if (catchingUp) {
-            val units = CouiConicProgressDefaults.seekUnits
+            val units = CouiProgressBarDefaults.seekUnits
             seek.animateTo(target, response = .15f, minimumChange = 1f / width, onFrame = {
                 labelProgress = (it.coerceIn(0f, 1f) * units).toInt() / units.toFloat()
             })
         } else {
             labelProgress = quantizeSeek(clamped)
-            seek.animateTo(clamped, response = .15f, minimumChange = 1f / CouiConicProgressDefaults.seekUnits)
+            seek.animateTo(clamped, response = .15f, minimumChange = 1f / CouiProgressBarDefaults.seekUnits)
         }
         if (!draggingState) {
             draggingState = true
@@ -255,8 +255,8 @@ internal class ConicProgressMotion {
 
 internal fun conicHighlightFraction(progress: Float, playing: Boolean, dragging: Boolean): Float =
     when {
-        playing -> min(progress, CouiConicProgressDefaults.playingHighlight)
-        dragging -> min(progress, CouiConicProgressDefaults.draggingHighlight)
+        playing -> min(progress, CouiProgressBarDefaults.playingHighlight)
+        dragging -> min(progress, CouiProgressBarDefaults.draggingHighlight)
         else -> 0f
     }
 

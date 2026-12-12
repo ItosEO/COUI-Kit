@@ -17,7 +17,7 @@ import kotlin.math.abs
 /**
  * 流体云锥光进度条的可变着色器与绘制缓存。
  *
- * 每个 [ConicGlowProgressBar] 节点须持有独立实例，禁止跨节点复用。
+ * 每个 [ProgressBar] 节点须持有独立实例，禁止跨节点复用。
  * 构造时立即编译 `RuntimeShader`，初始化失败会直接抛出，不在绘制时吞错；
  * 宿主可通过 `remember { runCatching { CouiConicProgressRenderer() } }` 捕获并切换降级 UI。
  */
@@ -39,8 +39,12 @@ class CouiConicProgressRenderer {
         canvas: Canvas,
         width: Float,
         centerY: Float,
-        height: Float,
+        backgroundHeight: Float,
+        progressHeight: Float,
         progress: Float,
+        bufferedProgress: Float?,
+        bufferedColor: Color,
+        showConicLight: Boolean,
         playing: Boolean,
         dragging: Boolean,
         rtl: Boolean,
@@ -48,12 +52,15 @@ class CouiConicProgressRenderer {
         trackColor: Color,
         motion: ConicProgressMotion,
     ) {
-        if (width <= 0f || height <= 0f) return
-        val radius = height / 2f
+        if (width <= 0f || backgroundHeight <= 0f || progressHeight <= 0f) return
+        val backgroundRadius = backgroundHeight / 2f
+        val backgroundTop = centerY - backgroundRadius
+        val backgroundBottom = centerY + backgroundRadius
+        fill.color = trackColor.toArgb()
+        canvas.drawRoundRect(0f, backgroundTop, width, backgroundBottom, backgroundRadius, backgroundRadius, fill)
+        val radius = progressHeight / 2f
         val top = centerY - radius
         val bottom = centerY + radius
-        fill.color = trackColor.toArgb()
-        canvas.drawRoundRect(0f, top, width, bottom, radius, radius, fill)
 
         val currentHighlightWidth = width * conicHighlightFraction(progress, playing, dragging)
         if (currentHighlightWidth > 0f) lastHighlightWidth = currentHighlightWidth
@@ -63,6 +70,11 @@ class CouiConicProgressRenderer {
             if (rtl) {
                 canvas.translate(width, 0f)
                 canvas.scale(-1f, 1f)
+            }
+            val bufferedWidth = width * (bufferedProgress ?: 0f)
+            if (bufferedWidth > 0f) {
+                fill.color = bufferedColor.toArgb()
+                canvas.drawRoundRect(0f, top, bufferedWidth, bottom, radius, radius, fill)
             }
             if (head > 0f) {
                 trackPath.rewind()
@@ -88,7 +100,7 @@ class CouiConicProgressRenderer {
                 }
                 canvas.restoreToCount(clip)
             }
-            if (motion.drawsCone && motion.falloff > 0f) {
+            if (showConicLight && motion.drawsCone && motion.falloff > 0f) {
                 drawCone(canvas, width, centerY, progress, rtl, color.toArgb(), motion)
             }
         } finally {
@@ -105,8 +117,8 @@ class CouiConicProgressRenderer {
         argb: Int,
         motion: ConicProgressMotion,
     ) {
-        val lightHeight = CouiConicProgressDefaults.lightHeight
-        val pad = CouiConicProgressDefaults.lightPadding
+        val lightHeight = CouiProgressBarDefaults.lightHeight
+        val pad = CouiProgressBarDefaults.lightPadding
         // 原厂以物理横坐标调制高度，再在片元中按 RTL 翻转光尾。
         val physicalProgress = if (rtl) 1f - progress else progress
         val modulation = conicLightModulation(physicalProgress)
@@ -119,14 +131,14 @@ class CouiConicProgressRenderer {
             "shape", motion.height * modulation, motion.falloff * modulation, motion.slope, motion.baseWidth,
         )
         cone.setFloatUniform("strength", motion.alpha1, motion.alpha2)
-        cone.setFloatUniform("spotRadius", CouiConicProgressDefaults.spotRadius)
+        cone.setFloatUniform("spotRadius", CouiProgressBarDefaults.spotRadius)
         canvas.translate(-pad, centerY - lightHeight / 2f)
         canvas.drawRect(0f, 0f, width + pad * 2f, lightHeight, light)
     }
 }
 
 private fun conicLightModulation(position: Float): Float {
-    val threshold = CouiConicProgressDefaults.playingHighlight
+    val threshold = CouiProgressBarDefaults.playingHighlight
     if (position > threshold) return 1f
     val x = (position / (threshold + .01f)).coerceIn(0f, 1f)
     // 原厂先由曲线的 x 反求参数，再求 y。固定八次迭代保留接近端点的结果。
