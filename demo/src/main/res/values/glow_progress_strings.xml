@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="progress_bar_title">Progress bar</string>
-    <string name="intro_progress_bar">A media progress bar with optional conic light, touch enlargement and buffered segment. Tap or drag to seek.</string>
+    <string name="intro_progress_bar">Tap or drag to seek. Adjust track thickness, press feedback, and buffered progress.</string>
     <string name="glow_progress_playing">Playing</string>
     <string name="glow_progress_seekable">Allow seeking</string>
     <string name="progress_bar_conic_light">Show conic light</string>
-    <string name="progress_bar_progress_scale">Progress enlargement</string>
-    <string name="progress_bar_background_scale">Background enlargement</string>
+    <string name="progress_bar_expand_background_on_press">Expand background on press</string>
+    <string name="progress_bar_track_height">Track thickness</string>
     <string name="progress_bar_buffered">Buffered progress</string>
 </resources>

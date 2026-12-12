@@ -145,23 +145,34 @@ Item(Modifier.couiButtonFeedback(CouiTheme.isDark, source, enabled, list = true)
 
 ## ProgressBar
 
-**API 33+**（无需 `CouiBackdrop`）。默认纯细轨（无锥光、无触控增高）；流体云锥光形态传 `showConicLight = true, progressEnlargeScale = 1.5f`，缓冲段用 `bufferedProgress`，需处理低版本门控及可选的 `CouiConicProgressRenderer` 创建失败降级：
+**API 33+**，使用 `com.itos.coui.progressbar.ProgressBar`，无需 `CouiBackdrop`。默认细轨跟随主题。
+
+**浅色背景下不推荐开启追光（锥光）**，建议保留默认值 `showConicLight = false`。以卡片实际底色为准，固定深色卡片可传 `dark = true` 和 `showConicLight = true`。
 
 ```kotlin
 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-    ProgressBar(Modifier.fillMaxWidth().height(48.dp), progress = fraction, bufferedProgress = bufferedFraction,
-        playing = playing, onSeek = { next -> seekTo(next) },
-        elapsedText = { p -> formatTime((p * durationSeconds).toLong()) }, durationText = totalText)
-} else { /* 宿主替代进度条 */ }
+    ProgressBar(
+        modifier = Modifier.fillMaxWidth().height(48.dp).semantics { contentDescription = playbackLabel },
+        progress = fraction,
+        playing = playing,
+        bufferedProgress = bufferedFraction,
+        onSeek = { next -> seekTo(next) },
+        elapsedText = { p -> formatTime((p * durationSeconds).toLong()) },
+        durationText = totalText,
+    )
+} else {
+    fallbackProgressBar()
+}
 ```
 
 ### 避坑
 
-- **`onSeek` 非逐帧回调**：仅在点击动画到达、慢拖松手或快甩惯性结束时提交一次（键盘/无障碍即时提交）；省略 `onSeek` 为只读，保留 `onSeek` 且 `enabled = false` 为禁用态。
+- **提交与显示** 点击到位、慢拖松手、快甩惯性结束时各提交一次，键盘与无障碍立即提交。在 `onSeek` 中更新显示值，异步回执由宿主管理。省略 `onSeek` 为只读，保留 `onSeek` 且 `enabled = false` 为禁用态。
 - **`elapsedText` 必读入参 `p`**：拖动与惯性期间组件仅通过该回调参数提供预览进度；直接读取外部 `fraction` 会导致时间不随手变化。
-- **双路增高与缓冲**：背景轨与进度轨基础高均为 4dp，分别乘 `backgroundEnlargeScale`/`progressEnlargeScale`（须有限且 ≥1，1 为不变高），背景最终高度不小于进度高度；缓冲段高度跟进度轨、`bufferedColor` 省略时从底轨色推导，拖动时不随预览进度移动。
-- **裁剪与浅色表面**：锥光会画到轨道外，裁剪应加在有留白的外层卡片；浅色底面改传 `CouiProgressBarDefaults.trackColor(dark = false)` 与 `CouiProgressBarDefaults.textStyle(CouiProgressBarDefaults.textColor(dark = false))`。
-- **`progress`/`bufferedProgress` 须有限且 Renderer 独立**：`NaN`/无穷大直接抛异常；锥光着色器延迟到开启锥光时编译，预创建 `CouiConicProgressRenderer` 时须一并 `prepareCone()` 捕获编译失败且禁止跨节点复用。旧入口 `ConicGlowProgressBar` 已废弃并转发（锥光开、进度倍率 1.5）。详见[进度条](https://github.com/ItosEO/COUI-Kit/blob/main/docs/components/progress-bar.md)。
+- **轨道粗细** `thickness` 是有限正值，默认 `4.dp`。`Modifier.height` 控制整体高度。`expandBackgroundOnPress` 默认为 `false`。设为 `true` 后，按住时仅背景展开，空间充足时每侧展开轨道厚度的 20%，最少 2 dp。启用锥光时，外层卡片须留出光尾空间。
+- **进度与缓冲** `progress` 和非空的 `bufferedProgress` 须有限。拖动时缓冲位置由宿主持有，缓冲色默认从底轨色推导，使用不透明底轨时显式传入 `bufferedColor`。
+- **触摸反馈** 按下时锥光沿用暂停动画收起，跟手光在背景内渐入。松手后跟手光淡出，锥光按播放状态恢复。跟手光独立于播放状态和 `showConicLight`。
+- **锥光编译失败** 省略 `renderer` 时首次启用锥光才编译。需要提前处理失败时，使用 `remember { runCatching { CouiConicProgressRenderer() } }`，每个节点独立持有。[进度条](https://github.com/ItosEO/COUI-Kit/blob/main/docs/components/progress-bar.md)
 
 ## ChipTabRow
 

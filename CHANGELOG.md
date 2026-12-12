@@ -8,11 +8,12 @@
 
 ### 新增与改进
 
-- 新增通用 `ProgressBar`：默认纯细轨（无锥光、无触控增高），锥光、进度/背景双路增高倍率与可选缓冲段按需开启；`ConicGlowProgressBar` 与 `CouiConicProgressDefaults` 标记废弃并转发至新入口（锥光开启、进度倍率 1.5、背景倍率 1），存量调用行为不变。[进度条](docs/components/progress-bar.md)
+- 新增跟随主题的 [`ProgressBar`](docs/components/progress-bar.md)，支持缓冲进度、自定义轨道粗细和跟手光，可分别开关按压背景展开和播放锥光。
+- 修复点击进度条跳转到位后，进度头可能短暂闪回原位置的问题。
 
 ### 升级说明
 
-- 无破坏性变更：旧入口仅产生废弃警告，迁移方式见废弃提示。
+- `ConicGlowProgressBar` 和 `CouiConicProgressDefaults` 已弃用，旧入口保留整条增高效果，迁移到 [`ProgressBar`](docs/components/progress-bar.md#流体云媒体卡片与两侧时间) 时可用 `showConicLight = true` 和 `dark = true` 启用深色歌曲卡片样式。
 
 ## [17.0.1-alpha1] - 2026-12-07
 
@@ -74,7 +75,7 @@
 
 ### 新增与改进
 
-- 新增流体云锥光进度条 `ConicGlowProgressBar`（Android 13 / API 33+），支持只读展示、禁用态区分、点击弹簧跳转、慢拖松手与快甩惯性提交，以及随轨道同步横移的可选时间文案（`elapsedText`、`durationText`）；同步公开 `CouiConicProgressDefaults` 外观预设与独立绘制器 `CouiConicProgressRenderer`（支持提前捕获 `RuntimeShader` 初始化失败），并更新对应文档与 `coui-kit` 外部接入 Skill。[锥光进度条](docs/components/conic-glow-progress-bar.md)
+- 新增流体云锥光进度条 `ConicGlowProgressBar`（Android 13 / API 33+），支持只读展示、禁用态区分、点击弹簧跳转、慢拖松手与快甩惯性提交，以及随轨道同步横移的可选时间文案（`elapsedText`、`durationText`）；同步公开 `CouiConicProgressDefaults` 外观预设与独立绘制器 `CouiConicProgressRenderer`（支持提前捕获 `RuntimeShader` 初始化失败），并更新对应文档与 `coui-kit` 外部接入 Skill。[锥光进度条](docs/components/progress-bar.md#流体云媒体卡片与两侧时间)
 - 修复 `CouiOverscrollEffect` 在 ColorOS 像素拼接长截图下的越界回弹干扰：识别长截图注入的专用触摸来源后停止旧回弹并清除显示位移，使长截图手势及松手惯性正常滚动至内容边界而不触发越界回弹，下一次常规输入自动恢复。[边界回弹](docs/effects/overscroll.md)
 
 ### 升级说明

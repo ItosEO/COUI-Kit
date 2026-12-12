@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="progress_bar_title">进度条</string>
-    <string name="intro_progress_bar">带锥光、触控增高与缓冲段可选的媒体进度条，可点击或拖动跳转。</string>
+    <string name="intro_progress_bar">点击或拖动可跳转播放位置。可调节轨道粗细、按压反馈和缓冲进度。</string>
     <string name="glow_progress_playing">播放</string>
     <string name="glow_progress_seekable">允许跳转</string>
     <string name="progress_bar_conic_light">显示锥光</string>
-    <string name="progress_bar_progress_scale">进度增高倍率</string>
-    <string name="progress_bar_background_scale">背景增高倍率</string>
+    <string name="progress_bar_expand_background_on_press">按下时展开背景</string>
+    <string name="progress_bar_track_height">轨道粗细</string>
     <string name="progress_bar_buffered">缓冲进度</string>
 </resources>

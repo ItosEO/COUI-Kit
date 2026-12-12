@@ -10,9 +10,9 @@ import androidx.compose.ui.text.TextStyle
 import com.itos.coui.theme.CouiTheme
 
 /**
- * 已由 [ProgressBar] 通用入口取代；本重载保持原有锥光开启与触控增高行为（进度增高 1.5 倍、背景不单独增高），请改用 `ProgressBar(..., showConicLight = true, progressEnlargeScale = 1.5f)`。
+ * 流体云深色歌曲卡片的兼容入口，保留锥光及 4dp 到 6dp 的触控增高。
  */
-@Deprecated("请改用 ProgressBar，并显式传入 showConicLight = true 以保持锥光开启；触控增高对应 progressEnlargeScale = 1.5，backgroundEnlargeScale 保持默认 1。")
+@Deprecated("请改用 ProgressBar，深色歌曲卡片传入 showConicLight = true 和 dark = true。新入口可用 expandBackgroundOnPress = true 开启按压背景展开。")
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 fun ConicGlowProgressBar(
@@ -23,27 +23,29 @@ fun ConicGlowProgressBar(
     enabled: Boolean = true,
     renderer: CouiConicProgressRenderer = remember { CouiConicProgressRenderer() },
     color: Color = CouiTheme.colorScheme.controlAccent,
-    trackColor: Color = CouiProgressBarDefaults.trackColor(),
-    textStyle: TextStyle = CouiProgressBarDefaults.textStyle(),
+    trackColor: Color = CouiProgressBarDefaults.songTrackColor,
+    textStyle: TextStyle = CouiProgressBarDefaults.textStyle(CouiProgressBarDefaults.textColor(dark = true)),
     elapsedText: ((Float) -> String)? = null,
     durationText: String? = null,
 ) {
-    ProgressBar(
+    ProgressBarContent(
         modifier = modifier,
         progress = progress,
-        bufferedProgress = null,
         playing = playing,
+        bufferedProgress = null,
         onSeek = onSeek,
         enabled = enabled,
         showConicLight = true,
+        expandBackgroundOnPress = false,
         renderer = renderer,
+        dark = true,
+        thickness = CouiProgressBarDefaults.thickness,
         color = color,
         trackColor = trackColor,
         bufferedColor = Color.Unspecified,
         textStyle = textStyle,
-        progressEnlargeScale = 1.5f,
-        backgroundEnlargeScale = 1f,
         elapsedText = elapsedText,
         durationText = durationText,
+        songStyle = true,
     )
 }

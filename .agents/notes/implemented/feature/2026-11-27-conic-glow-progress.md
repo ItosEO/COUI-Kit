@@ -29,6 +29,4 @@ PLK110 的 `media_card_section` 装配 `DirectionAwareSeekBar`。`x1` 配置 100
 
 轨道、白边、锥光和可选时间标签共用[触摸平移](../../../../coui/src/main/java/com/itos/coui/motion/CouiTouchMotion.kt)。非平移轨道 `Box` 接收指针输入并将窗口坐标送入 `CouiTouchMotion`，轨道 `Canvas` 与时间标签各自在绘制/图层阶段读取 `translationX`；进度坐标换算与点击命中扣除轨道平移量，避免负反馈。统一 `Layout` 让外层尺寸同时覆盖轨道命中区，动画弹簧进度延后到绘制与独立时间标签作用域读取。Android 13 及以上使用公开的 `Canvas` 与 `RuntimeShader`，通过公开的 [CouiConicProgressRenderer](../../../../coui/src/main/java/com/itos/coui/progressbar/CouiConicProgressRenderer.kt) 暴露初始化失败边界，默认样式预设归属 [CouiConicProgressDefaults](../../../../coui/src/main/java/com/itos/coui/progressbar/CouiConicProgressDefaults.kt)，卡片裁剪和媒体取色由宿主提供。
 
-## 后续演进
-
-入口已通用化为 [进度条通用化](2026-12-13-coui-progress-bar.md)：原歌曲锥光形态由关闭态的通用进度条以锥光开启、进度倍率 1.5 还原，旧入口保留废弃转发；本文的材质分支、状态与合成决定继续有效。
+[通用进度条](2026-12-13-coui-progress-bar.md)沿用歌曲条的跳转时机与锥光预设，按压背景采用滑动选择条的行为。兼容入口保留本篇的按压时机和整条增高效果。

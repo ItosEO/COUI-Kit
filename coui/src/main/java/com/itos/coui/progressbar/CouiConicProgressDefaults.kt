@@ -14,11 +14,12 @@ object CouiConicProgressDefaults {
 
     val labelGap: Dp get() = CouiProgressBarDefaults.labelGap
 
-    fun trackColor(dark: Boolean = true): Color = CouiProgressBarDefaults.trackColor(dark)
+    fun trackColor(dark: Boolean = true): Color =
+        if (dark) CouiProgressBarDefaults.songTrackColor else CouiProgressBarDefaults.trackColor(dark = false)
 
     fun textColor(dark: Boolean = true): Color = CouiProgressBarDefaults.textColor(dark)
 
     @Composable
-    fun textStyle(color: Color = CouiProgressBarDefaults.textColor()): TextStyle =
+    fun textStyle(color: Color = textColor()): TextStyle =
         CouiProgressBarDefaults.textStyle(color)
 }

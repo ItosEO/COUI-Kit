@@ -23,7 +23,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -44,10 +43,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
-import androidx.compose.ui.util.lerp
+import androidx.compose.ui.unit.dp
+import com.itos.coui.effect.SpotlightPreset
+import com.itos.coui.effect.rememberCouiSpotlight
 import com.itos.coui.input.isCouiTouchCancelled
 import com.itos.coui.motion.CouiTouchMotion
 import com.itos.coui.motion.CouiVelocityTracker
@@ -58,43 +60,77 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * 横向媒体进度条：已播填充、锥光光尾与可选缓冲段始终共用同一轨道几何。宿主持有归一化 [progress]（0 到 1，须为有限值）、[bufferedProgress] 与 [playing]。
+ * 横向媒体进度条。宿主持有 [progress]、可选的 [bufferedProgress] 与 [playing]。
+ * 两个进度值必须有限，越界时钳制到 0 到 1。
  *
- * 默认是无锥光、无触控增高的静态细轨；[showConicLight] 开启锥光，[progressEnlargeScale] 与 [backgroundEnlargeScale] 分别控制触控时进度轨与背景轨的增高倍率（1 为不变高，背景最终高度不小于进度高度）。
+ * [thickness] 是轨道的常态厚度，必须为有限正值。已播和缓冲段在按下时保持原厚度。
+ * [expandBackgroundOnPress] 默认关闭。开启后，空间充足时底轨每侧展开厚度的 20%，最少 2dp。
+ * 关闭后底轨尺寸固定，仍保留跟手光和进度调节。
+ * [showConicLight] 开启播放锥光，光尾粗细跟随 [thickness]，外层容器可按需要留白并裁剪。
+ * 按下时锥光逐渐收起，轨道内的跟手光渐入。松手后跟手光淡出，锥光按播放状态恢复。
  * [onSeek] 为空时只展示进度，不注册交互与无障碍禁用态；非空且 [enabled] 为 false 时进入禁用态。
  * 点击跳转在动画到达目标后提交一次归一化进度，慢拖在松手时提交，快甩在惯性结束时提交，
  * 键盘和无障碍调节即时提交；取消后恢复宿主值。
- * [renderer] 由节点独立持有；需要提前处理 `RuntimeShader` 创建失败时，可由宿主在 `remember` 中预创建并传入。
+ * 省略 [renderer] 时由节点独立持有，首次开启锥光时编译着色器。宿主可预先构造并捕获初始化失败。
+ * [dark] 默认跟随当前主题，固定深色媒体卡片可显式传入 true。
  * [bufferedColor] 未指定颜色时由 [CouiProgressBarDefaults.bufferedColor] 从 [trackColor] 推导。
  * [elapsedText] 与 [durationText] 分别在起止侧渲染单行时间文案并与轨道同步横移；
  * [elapsedText] 在横拖与惯性期间接收预览进度（0 到 1），点击跳转在到达目标时更新。
  * [textStyle] 未指定颜色时自动回退为 [CouiProgressBarDefaults.textColor]。
- * 锥光会画到轨道外，外层容器可按需要留白并裁剪。
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 fun ProgressBar(
     modifier: Modifier = Modifier,
     progress: Float,
-    bufferedProgress: Float? = null,
     playing: Boolean,
+    bufferedProgress: Float? = null,
     onSeek: ((Float) -> Unit)? = null,
     enabled: Boolean = true,
     showConicLight: Boolean = false,
-    renderer: CouiConicProgressRenderer = remember { CouiConicProgressRenderer() },
-    color: Color = CouiTheme.colorScheme.controlAccent,
-    trackColor: Color = CouiProgressBarDefaults.trackColor(),
+    expandBackgroundOnPress: Boolean = false,
+    renderer: CouiConicProgressRenderer? = null,
+    dark: Boolean = CouiTheme.isDark,
+    thickness: Dp = CouiProgressBarDefaults.thickness,
+    color: Color = CouiTheme.colorSchemeFor(dark).controlAccent,
+    trackColor: Color = CouiProgressBarDefaults.trackColor(dark),
     bufferedColor: Color = Color.Unspecified,
-    textStyle: TextStyle = CouiProgressBarDefaults.textStyle(),
-    progressEnlargeScale: Float = 1f,
-    backgroundEnlargeScale: Float = 1f,
+    textStyle: TextStyle = CouiProgressBarDefaults.textStyle(CouiProgressBarDefaults.textColor(dark)),
     elapsedText: ((Float) -> String)? = null,
     durationText: String? = null,
 ) {
+    require(thickness.value.isFinite() && thickness.value > 0f) { "轨道厚度必须为有限正值" }
+    ProgressBarContent(
+        modifier, progress, playing, bufferedProgress, onSeek, enabled, showConicLight, expandBackgroundOnPress, renderer,
+        dark, thickness, color, trackColor, bufferedColor, textStyle, elapsedText, durationText,
+        songStyle = false,
+    )
+}
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+@Composable
+internal fun ProgressBarContent(
+    modifier: Modifier,
+    progress: Float,
+    playing: Boolean,
+    bufferedProgress: Float?,
+    onSeek: ((Float) -> Unit)?,
+    enabled: Boolean,
+    showConicLight: Boolean,
+    expandBackgroundOnPress: Boolean,
+    renderer: CouiConicProgressRenderer?,
+    dark: Boolean,
+    thickness: Dp,
+    color: Color,
+    trackColor: Color,
+    bufferedColor: Color,
+    textStyle: TextStyle,
+    elapsedText: ((Float) -> String)?,
+    durationText: String?,
+    songStyle: Boolean,
+) {
     require(progress.isFinite()) { "进度必须为有限值" }
     require(bufferedProgress == null || bufferedProgress.isFinite()) { "缓冲进度必须为有限值" }
-    require(progressEnlargeScale.isFinite() && progressEnlargeScale >= 1f) { "进度增高倍率必须是大于等于 1 的有限值" }
-    require(backgroundEnlargeScale.isFinite() && backgroundEnlargeScale >= 1f) { "背景增高倍率必须是大于等于 1 的有限值" }
     val value = progress.coerceIn(0f, 1f)
     val bufferedValue = bufferedProgress?.coerceIn(0f, 1f)
     val resolvedBufferedColor = if (bufferedColor.isSpecified) {
@@ -104,10 +140,11 @@ fun ProgressBar(
     }
     val seekable = onSeek != null
     val interactive = seekable && enabled
+    val pressOutset = if (expandBackgroundOnPress) CouiProgressBarDefaults.pressOutset(thickness) else 0.dp
     val resolvedTextStyle = if (textStyle.color.isSpecified) {
         textStyle
     } else {
-        textStyle.copy(color = CouiProgressBarDefaults.textColor())
+        textStyle.copy(color = CouiProgressBarDefaults.textColor(dark))
     }
     val commit by rememberUpdatedState(onSeek)
     val latestProgress by rememberUpdatedState(value)
@@ -115,14 +152,22 @@ fun ProgressBar(
     val density = LocalDensity.current.density
     val view = LocalView.current
     val scope = rememberCoroutineScope()
-    val motion = remember { ConicProgressMotion() }
+    val motion = remember(songStyle) { ConicProgressMotion(songStyle) }
     val touch = remember(scope, density) { CouiTouchMotion(scope, density, deformationEnabled = false) }
-    // 开启锥光时在组合期编译着色器, 失败与构造期一致直接暴露; plain 用法不触发编译
-    SideEffect {
-        if (showConicLight) renderer.prepareCone()
+    val progressRenderer = renderer ?: remember { CouiConicProgressRenderer(precompileCone = false) }
+    val (spotlightInput, drawSpotlight) = if (seekable && !songStyle) {
+        rememberCouiSpotlight(interactive = interactive, preset = SpotlightPreset.OpaqueMedium1, dark = dark)
+    } else {
+        Modifier to null
+    }
+    if (showConicLight && renderer == null) {
+        SideEffect(progressRenderer) { progressRenderer.prepareCone() }
     }
     SideEffect {
-        motion.sync(playing, interactive, value, ValueAnimator.areAnimatorsEnabled())
+        motion.sync(
+            playing, interactive, value, showConicLight, expandBackgroundOnPress,
+            animate = ValueAnimator.areAnimatorsEnabled(),
+        )
     }
     DisposableEffect(motion) {
         onDispose { motion.dispose() }
@@ -186,6 +231,12 @@ fun ProgressBar(
                     var active = down.id
                     var releaseVelocity = Offset.Zero
                     var expanded = false
+                    fun expandOnce(animate: Boolean) {
+                        if (expanded) return
+                        expanded = true
+                        motion.expand(animate)
+                    }
+
                     fun fraction(x: Float): Float {
                         val physical = (x - touch.translationX.value) / size.width
                         return if (rtl) 1f - physical else physical
@@ -194,7 +245,9 @@ fun ProgressBar(
                         var start = down.position
                         val downWindow = touchPosition(start)
                         var touchY = downWindow.y
-                        if (ValueAnimator.areAnimatorsEnabled()) touch.begin(downWindow, size) else touch.reset()
+                        val animateDown = ValueAnimator.areAnimatorsEnabled()
+                        if (animateDown) touch.begin(downWindow, size) else touch.reset()
+                        if (!songStyle) expandOnce(animateDown)
                         while (size.width > 0) {
                             val event = awaitPointerEvent()
                             val change = event.changes.firstOrNull { it.id == active } ?: break
@@ -233,8 +286,7 @@ fun ProgressBar(
                                             commit?.invoke(it)
                                         }
                                     } else {
-                                        motion.expand(animate)
-                                        expanded = true
+                                        expandOnce(animate)
                                         motion.moveTap(latestProgress, target, size.width, animate) {
                                             commit?.invoke(it)
                                         }
@@ -263,8 +315,7 @@ fun ProgressBar(
                                 }
                                 if (horizontal <= vertical) break
                                 val current = motion.animatedProgress ?: latestProgress
-                                motion.expand(animate)
-                                expanded = true
+                                expandOnce(animate)
                                 current
                             }
                             val raw = fraction(localX)
@@ -300,33 +351,25 @@ fun ProgressBar(
                     elapsedText = elapsedText,
                 )
             }
+            // 组合时同时选定宿主进度与动画通道。点击到位后，旧绘制块仍读弹簧终点，直到宿主新值生效。
+            val position = if (interactive) motion.position else null
+            val tracking = motion.isTracking(interactive)
             Box(Modifier.layoutId(ProgressSlot.Rail).then(seekInput)) {
-                Canvas(Modifier.fillMaxSize().graphicsLayer { translationX = touch.translationX.value }) {
-                    val expansion = motion.expansion
-                    val progressHeightPx = minOf(
-                        size.height,
-                        CouiProgressBarDefaults.progressHeight.toPx() * lerp(1f, progressEnlargeScale, expansion),
-                    )
-                    val backgroundHeightPx = minOf(
-                        size.height,
-                        maxOf(
-                            CouiProgressBarDefaults.backgroundHeight.toPx() *
-                                lerp(1f, backgroundEnlargeScale, expansion),
-                            progressHeightPx,
-                        ),
-                    )
-                    renderer.draw(
-                        canvas = drawContext.canvas.nativeCanvas,
-                        width = size.width,
-                        centerY = (size.height.toInt() / 2).toFloat(),
-                        backgroundHeight = backgroundHeightPx,
-                        progressHeight = progressHeightPx,
-                        progress = motion.visibleProgress(value, interactive),
+                Canvas(
+                    Modifier.fillMaxSize()
+                        .graphicsLayer { translationX = touch.translationX.value }
+                        .then(spotlightInput),
+                ) {
+                    progressRenderer.draw(
+                        scope = this,
+                        thickness = thickness.toPx(),
+                        pressOutset = pressOutset.toPx(),
+                        progress = position?.value?.coerceIn(0f, 1f) ?: value,
                         bufferedProgress = bufferedValue,
                         bufferedColor = resolvedBufferedColor,
-                        showConicLight = showConicLight,
+                        drawSpotlight = drawSpotlight,
                         playing = playing,
-                        dragging = motion.isTracking(interactive),
+                        dragging = tracking,
                         rtl = rtl,
                         color = color,
                         trackColor = trackColor,
@@ -345,7 +388,9 @@ fun ProgressBar(
         },
     ) { measurables, constraints ->
         val minRailWidthPx = CouiProgressBarDefaults.minWidth.roundToPx()
-        val minHeightPx = CouiProgressBarDefaults.minHeight.roundToPx()
+        val thicknessPx = thickness.toPx()
+        val outset = pressOutset.toPx()
+        val minHeightPx = maxOf(CouiProgressBarDefaults.minHeight.roundToPx(), (thicknessPx + 2f * outset).roundToInt())
         val labelGapPx = CouiProgressBarDefaults.labelGap.roundToPx()
         val elapsedMeasurable = measurables.firstOrNull { it.layoutId == ProgressSlot.Elapsed }
         val durationMeasurable = measurables.firstOrNull { it.layoutId == ProgressSlot.Duration }
@@ -369,13 +414,15 @@ fun ProgressBar(
 
         val labelsWidth = elapsedW + gapStart + durationW + gapEnd
         val layoutWidth = constraints.constrainWidth(labelsWidth + minRailWidthPx)
-        val railWidth = (layoutWidth - labelsWidth).coerceAtLeast(0)
         val layoutHeight = constraints.constrainHeight(maxOf(minHeightPx, elapsedH, durationH))
-        val railPlaceable = railMeasurable.measure(Constraints.fixed(railWidth, layoutHeight))
+        // 给按压背景预留两端空间，避免动画改变进度坐标和指针命中位置。
+        val railWidth = (layoutWidth - labelsWidth).coerceAtLeast(0)
+        val inset = minOf(outset, (layoutHeight - thicknessPx) / 2f).roundToInt().coerceIn(0, railWidth / 2)
+        val railPlaceable = railMeasurable.measure(Constraints.fixed(railWidth - 2 * inset, layoutHeight))
 
         layout(layoutWidth, layoutHeight) {
             elapsedPlaceable?.placeRelative(0, (layoutHeight - elapsedH) / 2)
-            railPlaceable.placeRelative(elapsedW + gapStart, 0)
+            railPlaceable.placeRelative(elapsedW + gapStart + inset, 0)
             durationPlaceable?.placeRelative(elapsedW + gapStart + railWidth + gapEnd, (layoutHeight - durationH) / 2)
         }
     }

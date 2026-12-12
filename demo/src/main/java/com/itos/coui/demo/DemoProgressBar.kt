@@ -25,11 +25,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.itos.coui.layout.Divider
 import com.itos.coui.layout.Group
 import com.itos.coui.progressbar.CouiConicProgressRenderer
+import com.itos.coui.progressbar.CouiProgressBarDefaults
 import com.itos.coui.progressbar.ProgressBar
+import com.itos.coui.theme.CouiTheme
+import kotlin.math.roundToInt
 
 @Composable
 internal fun ProgressBarSample() {
@@ -41,8 +45,8 @@ internal fun ProgressBarSample() {
     var playing by rememberSaveable { mutableStateOf(true) }
     var seekable by rememberSaveable { mutableStateOf(true) }
     var conicLight by rememberSaveable { mutableStateOf(true) }
-    var progressScale by rememberSaveable { mutableFloatStateOf(1.5f) }
-    var backgroundScale by rememberSaveable { mutableFloatStateOf(1f) }
+    var expandBackgroundOnPress by rememberSaveable { mutableStateOf(false) }
+    var thickness by rememberSaveable { mutableFloatStateOf(CouiProgressBarDefaults.thickness.value) }
     var buffered by rememberSaveable { mutableFloatStateOf(.65f) }
     val title = stringResource(R.string.progress_bar_title)
     val durationSeconds = 180L
@@ -64,8 +68,8 @@ internal fun ProgressBarSample() {
         playing = playing,
         seekable = seekable,
         conicLight = conicLight,
-        progressScale = progressScale,
-        backgroundScale = backgroundScale,
+        expandBackgroundOnPress = expandBackgroundOnPress,
+        thickness = thickness.dp,
         title = title,
         durationSeconds = durationSeconds,
         onSeek = { progress.floatValue = it },
@@ -91,22 +95,22 @@ internal fun ProgressBarSample() {
             checked = conicLight,
             onCheckedChange = { conicLight = it },
         )
+        Divider()
+        DemoSwitchPreference(
+            title = stringResource(R.string.progress_bar_expand_background_on_press),
+            checked = expandBackgroundOnPress,
+            onCheckedChange = { expandBackgroundOnPress = it },
+        )
     }
     Group {
         DemoSliderPreference(
-            title = stringResource(R.string.progress_bar_progress_scale),
-            value = progressScale,
-            onValueChange = { progressScale = it },
-            valueRange = 1f..3f,
-            valueText = "%.1f×".format(progressScale),
-        )
-        Divider()
-        DemoSliderPreference(
-            title = stringResource(R.string.progress_bar_background_scale),
-            value = backgroundScale,
-            onValueChange = { backgroundScale = it },
-            valueRange = 1f..5f,
-            valueText = "%.1f×".format(backgroundScale),
+            title = stringResource(R.string.progress_bar_track_height),
+            value = thickness,
+            onValueChange = { thickness = it },
+            valueRange = 2f..20f,
+            steps = 17,
+            showTickMarks = false,
+            valueText = "${thickness.roundToInt()} dp",
         )
         Divider()
         DemoSliderPreference(
@@ -126,42 +130,42 @@ private fun ProgressBarCard(
     playing: Boolean,
     seekable: Boolean,
     conicLight: Boolean,
-    progressScale: Float,
-    backgroundScale: Float,
+    expandBackgroundOnPress: Boolean,
+    thickness: Dp,
     title: String,
     durationSeconds: Long,
     onSeek: (Float) -> Unit,
 ) {
-    val rendering = remember(conicLight) {
-        runCatching { CouiConicProgressRenderer().also { if (conicLight) it.prepareCone() } }
-    }
-    val renderer = rendering.getOrNull()
-    if (renderer == null) {
-        val failure = checkNotNull(rendering.exceptionOrNull())
+    // 首次开启时创建，关闭后沿用同一绘制器完成收起动画。
+    val conicRenderer = remember { lazy { CouiConicProgressRenderer() } }
+    val renderer = remember(conicLight) {
+        runCatching { if (conicLight || conicRenderer.isInitialized()) conicRenderer.value else null }
+    }.getOrElse { failure ->
         EffectText(
             stringResource(R.string.renderer_error, failure.message ?: failure.javaClass.simpleName),
             color = MaterialTheme.colorScheme.error,
         )
         return
     }
+    val dark = CouiTheme.isDark
     val durationText = remember(durationSeconds) { DateUtils.formatElapsedTime(durationSeconds) }
     Column(
         Modifier.padding(horizontal = 16.dp)
             .clip(RoundedCornerShape(20.dp))
-            .background(Color(0xFF202343))
+            .background(if (dark) Color(0xFF202343) else CouiTheme.colorScheme.card)
             .padding(horizontal = 20.dp, vertical = 7.dp),
     ) {
         ProgressBar(
             modifier = Modifier.fillMaxWidth().height(48.dp).semantics { contentDescription = title },
             progress = progress(),
-            bufferedProgress = buffered,
             playing = playing,
+            bufferedProgress = buffered,
             onSeek = if (seekable) onSeek else null,
             showConicLight = conicLight,
+            expandBackgroundOnPress = expandBackgroundOnPress,
             renderer = renderer,
-            color = Color(0xFF81A2FF),
-            progressEnlargeScale = progressScale,
-            backgroundEnlargeScale = backgroundScale,
+            thickness = thickness,
+            color = if (dark) Color(0xFF81A2FF) else CouiTheme.colorScheme.controlAccent,
             elapsedText = { fraction -> DateUtils.formatElapsedTime((fraction * durationSeconds).toLong()) },
             durationText = durationText,
         )
