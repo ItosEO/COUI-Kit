@@ -10,7 +10,7 @@ Status: implemented
 
 [进度条](../../../../docs/components/progress-bar.md) 在 `progressbar` 包提供通用横向媒体进度条并复用既有运动与渲染后端，默认是无锥光、无触控增高的静态细轨。锥光由开关控制，与填充同色；进度轨与背景轨是两个独立基础高度（均为 4dp），触控时分别乘 `progressEnlargeScale` 与 `backgroundEnlargeScale` 增高，背景最终高度不小于进度高度，倍率 1 表示不变高。`bufferedProgress` 可选，绘制在底轨与已播填充之间、高度跟随进度轨，`bufferedColor` 未指定时从轨道色推导；拖动期间缓冲值保持宿主输入，只随轨道平移。
 
-旧入口 `ConicGlowProgressBar` 与 `CouiConicProgressDefaults` 标记废弃并转发至新入口：前者以锥光开启、进度倍率 1.5、背景倍率 1 还原原有 4dp→6dp 单轨增高行为，存量调用仅产生废弃警告。渲染器保留既有公开名称与构造期编译失败的暴露方式，关闭锥光只跳过其绘制。
+旧入口 `ConicGlowProgressBar` 与 `CouiConicProgressDefaults` 标记废弃并转发至新入口：前者以锥光开启、进度倍率 1.5、背景倍率 1 还原原有 4dp→6dp 单轨增高行为，存量调用仅产生废弃警告。渲染器保留既有公开名称；锥光着色器延迟到开启锥光时编译，plain 用法不触发，开启时的编译失败仍在组合期直接抛出（预创建模式须一并调用 `prepareCone()` 捕获）。
 
 ## 原厂依据与适配边界
 

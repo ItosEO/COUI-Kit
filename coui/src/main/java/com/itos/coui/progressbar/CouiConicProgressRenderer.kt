@@ -13,13 +13,15 @@ import androidx.annotation.RequiresApi
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * 流体云锥光进度条的可变着色器与绘制缓存。
  *
  * 每个 [ProgressBar] 节点须持有独立实例，禁止跨节点复用。
- * 构造时立即编译 `RuntimeShader`，初始化失败会直接抛出，不在绘制时吞错；
- * 宿主可通过 `remember { runCatching { CouiConicProgressRenderer() } }` 捕获并切换降级 UI。
+ * 锥光 `RuntimeShader` 延迟到首次绘制锥光或调用 [prepareCone] 时编译，初始化失败会直接抛出，不在绘制时吞错；
+ * plain（不绘制锥光）用法不触发编译。宿主可通过 `remember { runCatching { CouiConicProgressRenderer().also { it.prepareCone() } } }`
+ * 在开启锥光时预创建并捕获失败切换降级 UI；组件自身也在开启锥光时调用 [prepareCone]。
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 class CouiConicProgressRenderer {
@@ -27,12 +29,16 @@ class CouiConicProgressRenderer {
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val highlight = Paint(Paint.ANTI_ALIAS_FLAG)
     private val highlightMatrix = Matrix()
-    private var gradientWidth = 0f
-    private var lastHighlightWidth = 0f
-    private val cone = RuntimeShader(ConicProgressShader)
+    private var gradientWidthPx = 0
+    private var lastHighlightWidthPx = 0
+    private val cone by lazy { RuntimeShader(ConicProgressShader) }
     private val light = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        shader = cone
         blendMode = BlendMode.SCREEN
+    }
+
+    /** 编译锥光着色器并绑定到绘制画笔；失败直接抛出，重复调用无副作用。 */
+    fun prepareCone() {
+        light.shader = cone
     }
 
     internal fun draw(
@@ -62,8 +68,8 @@ class CouiConicProgressRenderer {
         val top = centerY - radius
         val bottom = centerY + radius
 
-        val currentHighlightWidth = width * conicHighlightFraction(progress, playing, dragging)
-        if (currentHighlightWidth > 0f) lastHighlightWidth = currentHighlightWidth
+        val currentHighlightWidthPx = (width * conicHighlightFraction(progress, playing, dragging)).roundToInt()
+        if (currentHighlightWidthPx > 0) lastHighlightWidthPx = currentHighlightWidthPx
         val head = width * progress
         val saved = canvas.save()
         try {
@@ -72,7 +78,7 @@ class CouiConicProgressRenderer {
                 canvas.scale(-1f, 1f)
             }
             val bufferedWidth = width * (bufferedProgress ?: 0f)
-            if (bufferedWidth > 0f) {
+            if (bufferedWidth > head) {
                 fill.color = bufferedColor.toArgb()
                 canvas.drawRoundRect(0f, top, bufferedWidth, bottom, radius, radius, fill)
             }
@@ -85,14 +91,14 @@ class CouiConicProgressRenderer {
                 fill.color = argb
                 canvas.drawRoundRect(0f, top, head, bottom, radius, radius, fill)
                 val alpha = (motion.highlightAlpha * 255f).toInt().coerceIn(0, 255)
-                if (alpha > 0 && lastHighlightWidth > 0f) {
-                    if (gradientWidth != lastHighlightWidth) {
-                        gradientWidth = lastHighlightWidth
+                if (alpha > 0 && lastHighlightWidthPx > 0) {
+                    if (gradientWidthPx != lastHighlightWidthPx) {
+                        gradientWidthPx = lastHighlightWidthPx
                         highlight.shader = LinearGradient(
-                            0f, 0f, gradientWidth, 0f, 0x00FFFFFF, -1, Shader.TileMode.CLAMP,
+                            0f, 0f, gradientWidthPx.toFloat(), 0f, 0x00FFFFFF, -1, Shader.TileMode.CLAMP,
                         )
                     }
-                    val left = head - gradientWidth
+                    val left = head - gradientWidthPx
                     highlightMatrix.setTranslate(left, 0f)
                     highlight.shader?.setLocalMatrix(highlightMatrix)
                     highlight.alpha = alpha

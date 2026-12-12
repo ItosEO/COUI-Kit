@@ -117,6 +117,10 @@ fun ProgressBar(
     val scope = rememberCoroutineScope()
     val motion = remember { ConicProgressMotion() }
     val touch = remember(scope, density) { CouiTouchMotion(scope, density, deformationEnabled = false) }
+    // 开启锥光时在组合期编译着色器, 失败与构造期一致直接暴露; plain 用法不触发编译
+    SideEffect {
+        if (showConicLight) renderer.prepareCone()
+    }
     SideEffect {
         motion.sync(playing, interactive, value, ValueAnimator.areAnimatorsEnabled())
     }

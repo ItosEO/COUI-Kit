@@ -81,14 +81,14 @@ Box(
 
 ### 版本门控与 Shader 失败降级
 
-锥光依赖 `RuntimeShader`。需要捕捉设备 Shader 编译失败并提供替代 UI 时，可在 `remember` 中用 `runCatching` 预创建 `CouiConicProgressRenderer` 后传给 `renderer`：
+锥光依赖 `RuntimeShader`，着色器延迟到开启锥光时才编译，plain 用法不触发。需要捕捉设备 Shader 编译失败并提供替代 UI 时，可在 `remember` 中预创建渲染器并调用 `prepareCone()` 后传给 `renderer`：
 
 ~~~kotlin
 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
     fallbackProgressBar()
     return
 }
-val rendering = remember { runCatching { CouiConicProgressRenderer() } }
+val rendering = remember { runCatching { CouiConicProgressRenderer().also { it.prepareCone() } } }
 val renderer = rendering.getOrNull()
 if (renderer == null) {
     fallbackProgressBar()

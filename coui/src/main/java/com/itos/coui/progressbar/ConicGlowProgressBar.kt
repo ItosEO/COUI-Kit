@@ -23,8 +23,8 @@ fun ConicGlowProgressBar(
     enabled: Boolean = true,
     renderer: CouiConicProgressRenderer = remember { CouiConicProgressRenderer() },
     color: Color = CouiTheme.colorScheme.controlAccent,
-    trackColor: Color = CouiConicProgressDefaults.trackColor(),
-    textStyle: TextStyle = CouiConicProgressDefaults.textStyle(),
+    trackColor: Color = CouiProgressBarDefaults.trackColor(),
+    textStyle: TextStyle = CouiProgressBarDefaults.textStyle(),
     elapsedText: ((Float) -> String)? = null,
     durationText: String? = null,
 ) {

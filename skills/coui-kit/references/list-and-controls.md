@@ -161,7 +161,7 @@ if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 - **`elapsedText` 必读入参 `p`**：拖动与惯性期间组件仅通过该回调参数提供预览进度；直接读取外部 `fraction` 会导致时间不随手变化。
 - **双路增高与缓冲**：背景轨与进度轨基础高均为 4dp，分别乘 `backgroundEnlargeScale`/`progressEnlargeScale`（须有限且 ≥1，1 为不变高），背景最终高度不小于进度高度；缓冲段高度跟进度轨、`bufferedColor` 省略时从底轨色推导，拖动时不随预览进度移动。
 - **裁剪与浅色表面**：锥光会画到轨道外，裁剪应加在有留白的外层卡片；浅色底面改传 `CouiProgressBarDefaults.trackColor(dark = false)` 与 `CouiProgressBarDefaults.textStyle(CouiProgressBarDefaults.textColor(dark = false))`。
-- **`progress`/`bufferedProgress` 须有限且 Renderer 独立**：`NaN`/无穷大直接抛异常；预创建 `CouiConicProgressRenderer` 捕获编译失败时禁止跨节点复用。旧入口 `ConicGlowProgressBar` 已废弃并转发（锥光开、进度倍率 1.5）。详见[进度条](https://github.com/ItosEO/COUI-Kit/blob/main/docs/components/progress-bar.md)。
+- **`progress`/`bufferedProgress` 须有限且 Renderer 独立**：`NaN`/无穷大直接抛异常；锥光着色器延迟到开启锥光时编译，预创建 `CouiConicProgressRenderer` 时须一并 `prepareCone()` 捕获编译失败且禁止跨节点复用。旧入口 `ConicGlowProgressBar` 已废弃并转发（锥光开、进度倍率 1.5）。详见[进度条](https://github.com/ItosEO/COUI-Kit/blob/main/docs/components/progress-bar.md)。
 
 ## ChipTabRow
 

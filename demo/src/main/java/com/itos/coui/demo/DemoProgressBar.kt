@@ -132,7 +132,9 @@ private fun ProgressBarCard(
     durationSeconds: Long,
     onSeek: (Float) -> Unit,
 ) {
-    val rendering = remember { runCatching { CouiConicProgressRenderer() } }
+    val rendering = remember(conicLight) {
+        runCatching { CouiConicProgressRenderer().also { if (conicLight) it.prepareCone() } }
+    }
     val renderer = rendering.getOrNull()
     if (renderer == null) {
         val failure = checkNotNull(rendering.exceptionOrNull())
