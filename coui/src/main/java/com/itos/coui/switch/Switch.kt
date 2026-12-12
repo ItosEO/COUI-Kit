@@ -133,7 +133,13 @@ fun Switch(
         withFrameNanos { }
         state.reconcile(currentChecked)
     }
-    val thumbPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
+    val thumbColor = if (enabled) colors.thumb else colors.disabledThumb
+    val thumbPaint = remember(enabled, thumbColor) {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = thumbColor.toArgb()
+            if (enabled) setShadowLayer(8f, 0f, 4f, android.graphics.Color.argb(25, 0, 0, 0))
+        }
+    }
     val thumbOutline = remember { ThumbOutlineCache() }
     val resources = LocalContext.current.resources
     val configuration = LocalConfiguration.current
@@ -226,9 +232,6 @@ fun Switch(
             drawRect(track)
         }.couiSwitchFeedback(dark, source, enabled, touchPressed)) {
         Canvas(Modifier.requiredSize(CouiSwitchDefaults.width, CouiSwitchDefaults.height)) {
-            thumbPaint.color = (if (enabled) colors.thumb else colors.disabledThumb).toArgb()
-            if (enabled) thumbPaint.setShadowLayer(8f, 0f, 4f, android.graphics.Color.argb(25, 0, 0, 0))
-            else thumbPaint.clearShadowLayer()
             val stretch = state.stretch
             val x = paddingPx + state.translation
             val y = (size.height - thumbPx) / 2f
