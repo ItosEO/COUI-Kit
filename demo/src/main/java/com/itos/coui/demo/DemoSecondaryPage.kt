@@ -58,6 +58,10 @@ internal fun DemoSecondaryPage(page: String, dark: Boolean, preferences: DemoPre
                     if (Build.VERSION.SDK_INT >= 33) MaterialSample(dark)
                     else EffectText(stringResource(R.string.requires_api_33))
                 }
+                "effect_floating_panel" -> Group(title = stringResource(R.string.floating_panel_title)) {
+                    if (Build.VERSION.SDK_INT >= 34) FloatingPanelSample(dark)
+                    else EffectText(stringResource(R.string.requires_api_34))
+                }
                 "wheel", "timepicker", "countdownpicker", "datepicker", "calendar" -> PickerSamples(page, dark)
                 "appbar", "search", "navigation" -> ChromeDetail(page, dark)
                 "fab" -> FabSample(preset = fabPreset, onPresetChange = { fabPreset = it },
