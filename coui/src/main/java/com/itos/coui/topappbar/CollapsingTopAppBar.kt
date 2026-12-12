@@ -5,7 +5,9 @@ import android.graphics.Typeface
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -99,7 +101,7 @@ fun CollapsingTopAppBar(
         backgroundAlpha = if (!hasSearchBar) 1f else
             maxOf((state.contentOffsetPx / (30 * density.density)).coerceIn(0f, 1f), p),
         topExtension = { with(density) { offset.toDp() } }, useCouiBlur = useCouiBlur) {
-        Layout(modifier = Modifier.statusBarsPadding(), content = {
+        Layout(modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars.withMultiWindowStatusBar()), content = {
             BasicText(title, Modifier.semantics { heading() }.graphicsLayer {
                 alpha = if (hasSearchBar) (1f - f) * searchState.contentAlpha else 1f
                 scaleX = (1f - (1f - collapsedScale) * titleFraction) *

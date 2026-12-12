@@ -1,5 +1,9 @@
 package com.itos.coui.topappbar
 
+import android.view.WindowInsets.Type
+import androidx.activity.compose.LocalActivity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
@@ -39,6 +43,7 @@ object CouiTopAppBarDefaults {
     val windowInsets: WindowInsets
         @Composable get() = WindowInsets.systemBars.union(WindowInsets.displayCutout)
             .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+            .withMultiWindowStatusBar()
 
     /** 普通顶栏标题样式，跟随系统字体大小和字重补偿。 */
     @Composable
@@ -87,4 +92,21 @@ object CouiTopAppBarDefaults {
     internal val searchActionMinWidth = 40.dp
     internal val searchActionMaxWidth = 152.dp
     internal val searchActionPadding = 16.dp
+}
+
+@Composable
+internal fun WindowInsets.withMultiWindowStatusBar(): WindowInsets {
+    val activity = LocalActivity.current ?: return this
+    val view = LocalView.current
+    val insets = this
+    return remember(insets, activity, view) {
+        object : WindowInsets by insets {
+            override fun getTop(density: Density): Int {
+                val top = insets.getTop(density)
+                if (top != 0 || !activity.isInMultiWindowMode) return top
+                // ColorOS 小窗的 IME 动画帧会丢失状态栏占位，根窗口仍保留当前可见高度。
+                return view.rootWindowInsets?.getInsets(Type.statusBars())?.top ?: 0
+            }
+        }
+    }
 }
