@@ -22,7 +22,7 @@ fun NativeSwitchExample(
 ~~~
 
 - 原生主题采用中性表面、文字与 `Theme.COUI` 蓝色强调色，不读取壁纸动态色。
-- 底层 Effect（阴影、模糊、轮廓光等）不依赖主题作用域。
+- 底层 Effect（阴影、模糊、轮廓光等）不依赖主题作用域；便捷入口 `couiGlassPanel` 例外，默认读取当前 `CouiTheme` 与轮廓光开关。
 
 ## 接入 Material 3
 
@@ -120,6 +120,7 @@ CouiTheme(darkTheme = dark, colorScheme = colors) {
 | `Button`（API 34+ `backdrop != null` 自身模糊模式） | 透明（不染色） | `Secondary` / `Transparent` 使用宿主 `surface` 基准色染色，`Primary` 不染色 | 显式传入 `themeTint`；无 `backdrop` 填色模式与 `Primary` 强调色不受影响 |
 | `ChipTab` / `ChipTabButton` / `ChipTabRow`（API 34+） | 透明（不染色） | 使用宿主 `surface` 基准色染色 | 显式传入 `themeTint`；仅作用于中性玻璃底层，不干扰 `selectedColor` |
 | `Fab` | 取原生强调色，不叠加页面 `themeTint` | 取 `controlAccent`，不叠加页面 `themeTint` | 默认内容色为不透明白色；自装透明材质可通过 `CouiFloatingMaterial.themeTint` 传入染色基准色 |
+| `couiGlassPanel`（API 34+） | 透明（不染色） | 使用宿主 `surface` 基准色染色 | 通过 `CouiGlassPanelDefaults.material(themeTint = ...)` 覆盖基准色，或传 `Color.Transparent` 关闭；显式 `material` 保留自身 `themeTint` |
 
 - 局部 `CouiTheme(materialTint = ...)` 同样可提供整树自定义染色（`Color.Transparent` 表示关闭）；单组件显式传入的 `themeTint` 优先级更高。
 - 关闭染色后，背景采样仍会自然包含后方页面颜色；显式传入其他 `material` 参数（`mix`、`blend` 等）仍然优先，但其 `themeTint` 也使用同一基准色与固定强度规则。

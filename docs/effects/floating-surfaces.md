@@ -86,7 +86,7 @@ fun FloatingSurfaceSample(
 
 ## 玻璃面板便捷入口
 
-对固定尺寸、不需要按压形变或缩放的单主体容器（弹窗、浮窗、面板），可直接使用 `Modifier.couiGlassPanel`。它在当前节点内自持渲染器、内容图层与包围盒并复用上述单主体装配，宿主只需提供容器内容：
+在图案或列表上方放置一块磨砂面板时，用 `Modifier.couiGlassPanel` 绘制背景、轮廓光与投影。面板会按当前尺寸录制清晰的前景内容。下面的 `backdrop` 来自面板下方的[独立背景源](backdrop.md#一个源与一个面板)。
 
 ~~~kotlin
 @RequiresApi(34)
@@ -99,18 +99,18 @@ fun GlassPanelSample(backdrop: CouiBackdrop) {
             .couiGlassPanel(backdrop = backdrop),
         contentAlignment = Alignment.Center,
     ) {
-        Text("Glass panel preview")
+        Text(text = "Glass panel preview", kind = CouiTextKind.ItemTitle)
     }
 }
 ~~~
 
-参数与失败语义：
+在 COUI `Scaffold` 的顶栏、底栏、浮动操作槽或 `ProvideCouiBackdrop` 作用域内，可以省略 `backdrop`。正文不会自动获得自身的源。缺少源时，调用会抛出 `IllegalStateException`。静态图片可在 `rememberCouiBackdrop(drawSource = { ... })` 内绘制，源仍须挂到独立节点。
 
-- **`backdrop` / `renderer`**：环境依赖放在外观参数之前；`backdrop` 省略时读取 COUI Scaffold 提供的独立栏位，没有采样源时在入口处以简体中文说明失败。`renderer` 默认在当前节点通过 `CouiFloatingRenderer.standalone()` 新建，构造失败直接传给宿主；需要展示替代 UI 时由宿主自行 `runCatching` 构造并传入，两个入口共用同一后端。
-- **`dark` / `shape` / `material` / `shadow`**：省略材质与投影时委托预设（`CouiGlassPanelDefaults` 作装配层转发：材质颜色与模糊半径取原厂 BottomSheet 面板系数并带 4dp 外扩，边缘与内晕按面板面积提高，投影取底栏透明投影的非胶囊分支），省略状态时不要求宿主拼装系统判断或 Defaults 工厂。默认 `shape` 为 `CouiShape(24.dp, 3f)`；使用 `CouiShape` 时圆角半径与权重自动同步到浮动表面，任意 `Shape` 的圆角按短边默认处理。宽面板默认使用矩形轮廓映射的边缘高光衰减，胶囊与小圆面请显式传入对应的 `strokeType` 材质。
-- **`contourGlowEnabled` / `foregroundComposition` / `alpha`**：延续浮动表面的轮廓光开关与透明度语义，`alpha` 必须是 0 到 1 之间的有限值。`foregroundComposition` 默认开启，此时材质与光晕仅输出透明前景并叠加到已绘制页面，前提与单主体相同：背景源须覆盖不透明 SDR 页面且不含当前面板；背景无法覆盖完整页面时应关闭并改用完整的目标合成。
-- **纯模糊不需要本入口**：只需采样模糊、不需要玻璃表面（两层混色、轮廓光与融合投影）的容器应直接使用[背景采样](backdrop.md)的 `drawCouiBackdrop` 模糊效果，不必装配渲染器。
-- **静态帧喂入**：`backdrop` 的来源不限于实时录制的节点子树；宿主可用 `rememberCouiBackdrop(drawSource = { ... })` 把已捕获的静态帧画进采样源，再由本入口逐帧采样，视频等独立图层输出不需要改走纹理路径。动态结果仍取决于宿主提供的源内容是否随帧更新。
+- **轮廓**默认使用 `CouiGlassPanelDefaults.shape`，通过 `CouiShape` 同时指定裁剪和材质的圆角。传入 `CouiShape(12.dp)` 使用默认平滑超椭圆，权重取 `2f`（如 `CouiShape(12.dp, 2f)`）绘制普通圆角。给外部投影预留空间，避免贴着面板裁剪。
+- **材质**默认随主题染色，关闭染色可传 `CouiGlassPanelDefaults.material(themeTint = Color.Transparent)`。微调参数应从 `CouiGlassPanelDefaults.material(...)` 出发（例如 `.copy(blurRadius = 25f)` 只改高斯半径，单位 px），以保留染色、采样范围与玻璃面板专属描边。玻璃面板和 BottomSheet 共用两组色值，模糊与混色各有独立预设。
+- **合成**默认开启 `foregroundComposition`。两种模式都需要覆盖采样区域的不透明 SDR 背景，且源不能包含面板。关闭后会用采样结果回填整个矩形，可能覆盖未录入背景的相邻内容。背景覆盖不足时应补全采样源。
+- **透明度** `alpha` 同时影响材质、投影、光效和前景内容，必须为 `0f..1f` 内的有限值（非法值抛出 `IllegalArgumentException`）。只需背景模糊时可直接用 [drawCouiBackdrop](backdrop.md#一个源与一个面板)。
+- **资源**由每次调用独立持有，勿将返回的 Modifier 复用到多个节点。默认渲染器构造失败时异常直接传给宿主；需要替代 UI 时可按上面的单主体示例预先构造单主体 `CouiFloatingRenderer.standalone()` 并传入 `renderer`（传入双/三主体渲染器会抛出 `IllegalArgumentException`），参见 [Demo](../../demo/src/main/java/com/itos/coui/demo/DemoFloatingPanel.kt)。
 
 ## 几何与绘制
 
@@ -124,7 +124,7 @@ fun GlassPanelSample(backdrop: CouiBackdrop) {
 | `CouiFloatingSurface.cornerWeight` | 无量纲权重（默认 `1f`） | 圆角矩形建议使用 `>= 2f`（例如 `2.5f`），并让传入的 `shape` 使用相同的半径与权重 |
 | `CouiFloatingSurface.alpha` / `visible` | `0f..1f` / `Boolean` | 控制该主体的显示透明度与参与绘制状态 |
 | `CouiFloatingShadow` | 长度均使用 **px** | `lightZ == 0f` 时保留基于设备显示尺寸计算的默认光源高度；`smoothCorner = true` 对应底栏 `SmoothCapsule` 投影轮廓 |
-| `CouiFloatingMaterial` | 各字段以公开声明为准（`edgeWidthDp` 为 **dp**，`blurRadius`/`extension` 等为 **px**） | 固定预设应从所属组件 `Defaults` 获取（如 `CouiFabDefaults`、`CouiSearchBarDefaults`、`CouiNavigationBarDefaults`）；`themeTint` 为染色基准色，忽略外部 alpha 并采用库内统一固定强度（`Color.Transparent` 或 `Color.Unspecified` 关闭染色） |
+| `CouiFloatingMaterial` | 各字段以公开声明为准（`edgeWidthDp` 为 **dp**，`blurRadius`/`extension` 等为 **px**） | 固定预设应从所属组件 `Defaults` 获取（如 `CouiFabDefaults`、`CouiSearchBarDefaults`、`CouiNavigationBarDefaults`、`CouiGlassPanelDefaults`）；`themeTint` 为染色基准色，忽略外部 alpha 并采用库内统一固定强度（`Color.Transparent` 或 `Color.Unspecified` 关闭染色） |
 
 ### 合成模式与扩展绘制
 
