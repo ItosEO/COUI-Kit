@@ -4,16 +4,31 @@
 
 - **版本规则**：从 `17.0.0` 起，前两位跟随参考的 ColorOS 系统基线（如 `17.0`、`17.1`），第三位为该基线下的库正式版序号（同步发布至 Maven Central 与 JitPack）；正式版之间的高频预览使用下一正式版的 `-alphaN` 后缀（仅发布至 JitPack）。`coui`、`coui-material3` 与 `coui-icons` 始终同版本同步发布。
 
-## [未发布]
+## [17.0.1] - 2026-12-12
+
+以下为相对 `17.0.0` 的全部库模块变更（包含 `17.0.1-alpha1` 的浮动表面渲染优化）。
 
 ### 新增与改进
 
-- 新增跟随主题的 [`ProgressBar`](docs/components/progress-bar.md)，支持缓冲进度、自定义轨道粗细和跟手光，可分别开关按压背景展开和播放锥光。
-- 修复点击进度条跳转到位后，进度头可能短暂闪回原位置的问题。
+- 新增跟随主题的通用进度条 [`ProgressBar`](docs/components/progress-bar.md)（Android 13 / API 33+）及 `CouiProgressBarDefaults`，支持缓冲进度、自定义轨道粗细和跟手光，可分别开关按压背景展开和播放锥光，锥光着色器按需首次开启时懒编译；同时修复点击进度条跳转到位后进度头可能短暂闪回原位置的问题（#50）。
+- 新增单主体玻璃面板便捷入口 `Modifier.couiGlassPanel`（Android 14 / API 34+）及 `CouiGlassPanelDefaults`，复用浮动表面并统一内容裁剪与材质圆角参数，修正胶囊投影并分别调校深浅色轮廓光（#51）。[浮动表面](docs/effects/floating-surfaces.md#玻璃面板便捷入口)
+- 新增公开图标组件 `com.itos.coui.icon.Icon`（支持 `ImageVector`、`Painter`、`ImageBitmap`，默认着色取 `CouiTheme.contentColor`，传 `Color.Unspecified` 保留原色），并同步公开 `CouiTheme.contentColor`。[图标](docs/components/icons.md)
+- 重构 `com.itos.coui.button.Button` 主入口为带 `contentPadding` 与尾随 `RowScope` 内容槽的签名，新增 `CouiTextKind.Button` 与 `CouiButtonDefaults.textStyle()` 统一按钮与弹窗操作排版，保留原 `text` 重载并标记 `@Deprecated` 过渡（#46）。[按钮](docs/components/button.md)
+- 下调 `SegmentedControl` 普通填色分支的最低系统要求至 Android 12（API 31+），隔离低版本冗余图层与 Shader 符号；传入 `backdrop` 的透明模糊模式仍要求 Android 14（API 34+）（#47）。[分段选择器](docs/components/segmented-control.md)
+- 修复 120Hz 高刷设备上 `CouiSpring` 隔帧掉至 60fps 的问题，并缓存 `Switch` 拇指画笔与阴影配置（#48）。
+- 修复 `CollapsingTopAppBar` 在搜索期间向下滚动正文后取消导致的顶栏误展开、渐进模糊消失及 `SearchBar` 投影闪跳问题：新增 `rememberCouiCollapsingAppBarState(scrollState: ScrollableState)` 与 `CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(scrollState: ScrollableState)` 重载。[折叠顶栏](docs/components/collapsing-app-bar.md)
+- 修复多窗口 / 小窗模式下 `CouiTopAppBarDefaults.windowInsets` 与 `CollapsingTopAppBar` 在 IME 动画帧丢失状态栏占位的问题。
+- 优化 Android 14 及以上版本的浮动表面渲染性能，跳过采样范围外的上游图层，并复用多处使用的光晕与无模糊材质滤镜输出（#44）。[浮动表面](docs/effects/floating-surfaces.md)
+- 优化 `BottomSheet` 展开首帧开销，按预设复用面板与 `TopAppBarButton` 的轮廓着色器程序，并跳过 `ChipTab` 初始态空转动画。
+- 优化 `Menu` 内光晕衰减曲线、浅色模式亮底描边参考色与侧边渐隐表现，减轻竖边残留亮线。
 
 ### 升级说明
 
+- 无破坏性变更，从 `17.0.0` 或 `17.0.1-alpha1` 升级可直接更新版本号并重新编译宿主模块。
+- `Button(text = ...)` 已弃用，迁移至尾随 `RowScope` 内容槽主入口时，纯文字可使用 `com.itos.coui.text.Text(text = ..., kind = CouiTextKind.Button)` 或 Material 3 `Text`，纯图标正圆按钮可传 `contentPadding = PaddingValues(0.dp)`。
 - `ConicGlowProgressBar` 和 `CouiConicProgressDefaults` 已弃用，旧入口保留整条增高效果，迁移到 [`ProgressBar`](docs/components/progress-bar.md#流体云媒体卡片与两侧时间) 时可用 `showConicLight = true` 和 `dark = true` 启用深色歌曲卡片样式。
+- 折叠顶栏搭配 `SearchBar` 且允许在搜索期间滚动正文时，建议改用传入 `scrollState: ScrollableState` 的重载。
+- `17.0.1` 通过 Maven Central 与 JitPack 同步发布，坐标分别为 `io.github.itoseo:coui:17.0.1` 与 `com.github.itoseo.coui-kit:coui:17.0.1`；使用 `coui-material3` 或 `coui-icons` 时请同步升级至同渠道 `17.0.1`。
 
 ## [17.0.1-alpha1] - 2026-12-07
 
