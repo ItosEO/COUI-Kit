@@ -35,7 +35,7 @@
 | 菜单 Fast Kawase 模糊 | 工厂在 API 33 以下返回 `null`，菜单内部使用既有 Gaussian 分支（该分支不等价于 Fast Kawase）。 |
 | [Sheet 面板 `BottomSheet`](../components/bottom-sheet.md) | 基础面板和顶部按钮支持 **API 31+**；面板材质需要 **API 33+** 和宿主窗口背景源，顶部按钮的浮动材质需要 **API 34+**。 |
 | 跟手光（`Spotlight`） | API 33 以下不提供 Shader 光效回调。 |
-| [锥光进度条](../components/conic-glow-progress-bar.md) | 使用 `RuntimeShader`，需要 **API 33+**（可通过 `CouiConicProgressRenderer` 捕获初始化失败）。 |
+| [进度条](../components/progress-bar.md) | 使用 `RuntimeShader`，需要 **API 33+**（可通过 `CouiConicProgressRenderer` 捕获初始化失败）。 |
 | [按钮 `Button`](../components/button.md) | 普通填色支持 **API 31+**（API 33+ 叠加轮廓光与跟手光）；传入 `backdrop` 启用自身背景模糊材质需要 **API 34+**。 |
 | [顶栏按钮 `TopAppBarButton`](../components/top-app-bar.md#在顶栏外使用按钮) | 顶栏内外均需要 **API 34+**，宿主须处理 `renderer` 创建失败。独立使用时须提供可采样的背景源。 |
 | [分段选择器 `SegmentedControl`](../components/segmented-control.md) | 普通填色支持 **API 31+**；传入 `backdrop` 启用自身背景模糊材质需要 **API 34+**，低版本抛出 `IllegalStateException`。 |

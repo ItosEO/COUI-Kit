@@ -4,6 +4,16 @@
 
 - **版本规则**：从 `17.0.0` 起，前两位跟随参考的 ColorOS 系统基线（如 `17.0`、`17.1`），第三位为该基线下的库正式版序号（同步发布至 Maven Central 与 JitPack）；正式版之间的高频预览使用下一正式版的 `-alphaN` 后缀（仅发布至 JitPack）。`coui`、`coui-material3` 与 `coui-icons` 始终同版本同步发布。
 
+## [未发布]
+
+### 新增与改进
+
+- 新增通用 `ProgressBar`：默认纯细轨（无锥光、无触控增高），锥光、进度/背景双路增高倍率与可选缓冲段按需开启；`ConicGlowProgressBar` 与 `CouiConicProgressDefaults` 标记废弃并转发至新入口（锥光开启、进度倍率 1.5、背景倍率 1），存量调用行为不变。[进度条](docs/components/progress-bar.md)
+
+### 升级说明
+
+- 无破坏性变更：旧入口仅产生废弃警告，迁移方式见废弃提示。
+
 ## [17.0.1-alpha1] - 2026-12-07
 
 ### 新增与改进

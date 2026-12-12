@@ -28,11 +28,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.itos.coui.layout.Divider
 import com.itos.coui.layout.Group
-import com.itos.coui.progressbar.ConicGlowProgressBar
 import com.itos.coui.progressbar.CouiConicProgressRenderer
+import com.itos.coui.progressbar.ProgressBar
 
 @Composable
-internal fun ConicGlowProgressSample() {
+internal fun ProgressBarSample() {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
         EffectText(stringResource(R.string.requires_api_33))
         return
@@ -40,7 +40,11 @@ internal fun ConicGlowProgressSample() {
     val progress = rememberSaveable { mutableFloatStateOf(.35f) }
     var playing by rememberSaveable { mutableStateOf(true) }
     var seekable by rememberSaveable { mutableStateOf(true) }
-    val title = stringResource(R.string.glow_progress_title)
+    var conicLight by rememberSaveable { mutableStateOf(true) }
+    var progressScale by rememberSaveable { mutableFloatStateOf(1.5f) }
+    var backgroundScale by rememberSaveable { mutableFloatStateOf(1f) }
+    var buffered by rememberSaveable { mutableFloatStateOf(.65f) }
+    val title = stringResource(R.string.progress_bar_title)
     val durationSeconds = 180L
     LaunchedEffect(playing) {
         if (playing) {
@@ -54,10 +58,14 @@ internal fun ConicGlowProgressSample() {
             playing = false
         }
     }
-    ConicGlowProgressCard(
+    ProgressBarCard(
         progress = { progress.floatValue },
+        buffered = buffered,
         playing = playing,
         seekable = seekable,
+        conicLight = conicLight,
+        progressScale = progressScale,
+        backgroundScale = backgroundScale,
         title = title,
         durationSeconds = durationSeconds,
         onSeek = { progress.floatValue = it },
@@ -77,15 +85,49 @@ internal fun ConicGlowProgressSample() {
             checked = seekable,
             onCheckedChange = { seekable = it },
         )
+        Divider()
+        DemoSwitchPreference(
+            title = stringResource(R.string.progress_bar_conic_light),
+            checked = conicLight,
+            onCheckedChange = { conicLight = it },
+        )
+    }
+    Group {
+        DemoSliderPreference(
+            title = stringResource(R.string.progress_bar_progress_scale),
+            value = progressScale,
+            onValueChange = { progressScale = it },
+            valueRange = 1f..3f,
+            valueText = "%.1f×".format(progressScale),
+        )
+        Divider()
+        DemoSliderPreference(
+            title = stringResource(R.string.progress_bar_background_scale),
+            value = backgroundScale,
+            onValueChange = { backgroundScale = it },
+            valueRange = 1f..5f,
+            valueText = "%.1f×".format(backgroundScale),
+        )
+        Divider()
+        DemoSliderPreference(
+            title = stringResource(R.string.progress_bar_buffered),
+            value = buffered,
+            onValueChange = { buffered = it },
+            valueText = "${(buffered * 100).toInt()}%",
+        )
     }
 }
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
-private fun ConicGlowProgressCard(
+private fun ProgressBarCard(
     progress: () -> Float,
+    buffered: Float,
     playing: Boolean,
     seekable: Boolean,
+    conicLight: Boolean,
+    progressScale: Float,
+    backgroundScale: Float,
     title: String,
     durationSeconds: Long,
     onSeek: (Float) -> Unit,
@@ -107,13 +149,17 @@ private fun ConicGlowProgressCard(
             .background(Color(0xFF202343))
             .padding(horizontal = 20.dp, vertical = 7.dp),
     ) {
-        ConicGlowProgressBar(
+        ProgressBar(
             modifier = Modifier.fillMaxWidth().height(48.dp).semantics { contentDescription = title },
             progress = progress(),
+            bufferedProgress = buffered,
             playing = playing,
             onSeek = if (seekable) onSeek else null,
+            showConicLight = conicLight,
             renderer = renderer,
             color = Color(0xFF81A2FF),
+            progressEnlargeScale = progressScale,
+            backgroundEnlargeScale = backgroundScale,
             elapsedText = { fraction -> DateUtils.formatElapsedTime((fraction * durationSeconds).toLong()) },
             durationText = durationText,
         )

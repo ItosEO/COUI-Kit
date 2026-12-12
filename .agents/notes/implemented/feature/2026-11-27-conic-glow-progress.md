@@ -8,7 +8,7 @@ SleepDown 将流体云的锥光应用在朗读进度上，宿主版还叠加了�
 
 ## Decision
 
-[锥光进度条](../../../../docs/components/conic-glow-progress-bar.md)使用流体云歌曲卡片的锥光材质分支。PLK110 17.0.1.201(CN01) 的 `com.oplus.systemui.plugins` 版本为 17.000.002，APK SHA-256 为 `ce7f0315112f9f444011545a9893175fe060cc0e044c35f280c22ec70ae07922`。同版本号的 PMX110 17.0.0.115 包哈希为 `43fc34f7d4aa9ce1882e454e449d84d610a9454cf36fe8c7c5fc97954b678372`，混淆符号需要按包核对。
+[进度条](../../../../docs/components/progress-bar.md)使用流体云歌曲卡片的锥光材质分支。PLK110 17.0.1.201(CN01) 的 `com.oplus.systemui.plugins` 版本为 17.000.002，APK SHA-256 为 `ce7f0315112f9f444011545a9893175fe060cc0e044c35f280c22ec70ae07922`。同版本号的 PMX110 17.0.0.115 包哈希为 `43fc34f7d4aa9ce1882e454e449d84d610a9454cf36fe8c7c5fc97954b678372`，混淆符号需要按包核对。
 
 PLK110 的 `media_card_section` 装配 `DirectionAwareSeekBar`。`x1` 配置 1000 格、绝对位置拖动和媒体取色。布局显式关闭 `couiSeekBarEnableVibrator`，因此歌曲条不分发步进或端点触觉。普通 Slider 的反馈由它自己的使用场景决定。
 
@@ -28,3 +28,7 @@ PLK110 的 `media_card_section` 装配 `DirectionAwareSeekBar`。`x1` 配置 100
 ## Consequences
 
 轨道、白边、锥光和可选时间标签共用[触摸平移](../../../../coui/src/main/java/com/itos/coui/motion/CouiTouchMotion.kt)。非平移轨道 `Box` 接收指针输入并将窗口坐标送入 `CouiTouchMotion`，轨道 `Canvas` 与时间标签各自在绘制/图层阶段读取 `translationX`；进度坐标换算与点击命中扣除轨道平移量，避免负反馈。统一 `Layout` 让外层尺寸同时覆盖轨道命中区，动画弹簧进度延后到绘制与独立时间标签作用域读取。Android 13 及以上使用公开的 `Canvas` 与 `RuntimeShader`，通过公开的 [CouiConicProgressRenderer](../../../../coui/src/main/java/com/itos/coui/progressbar/CouiConicProgressRenderer.kt) 暴露初始化失败边界，默认样式预设归属 [CouiConicProgressDefaults](../../../../coui/src/main/java/com/itos/coui/progressbar/CouiConicProgressDefaults.kt)，卡片裁剪和媒体取色由宿主提供。
+
+## 后续演进
+
+入口已通用化为 [进度条通用化](2026-12-13-coui-progress-bar.md)：原歌曲锥光形态由关闭态的通用进度条以锥光开启、进度倍率 1.5 还原，旧入口保留废弃转发；本文的材质分支、状态与合成决定继续有效。
