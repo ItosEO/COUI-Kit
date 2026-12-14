@@ -105,6 +105,7 @@ data class CouiNavigationItem(val title: String, val icon: ImageVector, val sele
  * 中间胶囊使用 [CouiCapsuleShape]，[material] 只作用于该胶囊。左右附件分别由 [leftAction] 和 [rightAction] 配置。
  * [lightColor] 和 [themeTint] 默认沿用材质中的值，显式传入时优先。透明 [themeTint] 关闭额外染色。
  * 附件配置为空时直接移除该附件。保留配置并将其 visible 设为 false 时播放收起动画。
+ * [showLabels] 默认为 true；设为 false 时隐藏导航项标题文字、垂直居中显示 26.dp 图标，并将 [CouiNavigationItem.title] 用作图标的无障碍描述。
  */
 @RequiresApi(34)
 @Composable
@@ -124,12 +125,13 @@ fun NavigationBar(
     themeTint: Color = material.themeTint,
     selectedColor: Color = (if (dark) Color.White else Color.Black).copy(alpha = 230f / 255f),
     unselectedColor: Color = (if (dark) Color.White else Color.Black).copy(alpha = 184f / 255f),
+    showLabels: Boolean = true,
     onSelection: (Int) -> Unit,
 ) = NavigationBar(
     modifier = modifier, backdrop = backdrop, renderer = renderer, items = items, selectedIndex = selectedIndex,
     visible = true, leftAction = leftAction, rightAction = rightAction, dark = dark, material = material,
     lightColor = lightColor, themeTint = themeTint, selectedColor = selectedColor, unselectedColor = unselectedColor,
-    onSelection = onSelection,
+    showLabels = showLabels, onSelection = onSelection,
 )
 
 /** [visible] 控制整栏在槽位内缩放显隐。收起时立即停用交互，槽位继续提供原有布局高度。 */
@@ -152,6 +154,7 @@ fun NavigationBar(
     themeTint: Color = material.themeTint,
     selectedColor: Color = (if (dark) Color.White else Color.Black).copy(alpha = 230f / 255f),
     unselectedColor: Color = (if (dark) Color.White else Color.Black).copy(alpha = 184f / 255f),
+    showLabels: Boolean = true,
     onSelection: (Int) -> Unit,
 ) {
     require(items.isNotEmpty() && selectedIndex in items.indices)
@@ -401,16 +404,23 @@ fun NavigationBar(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Column(
-                                    Modifier.fillMaxSize().couiNavigationFeedback(dark, interactionSource).padding(top = 4.dp),
+                                    Modifier.fillMaxSize().couiNavigationFeedback(dark, interactionSource)
+                                        .then(if (showLabels) Modifier.padding(top = 4.dp) else Modifier),
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Top,
+                                    verticalArrangement = if (showLabels) Arrangement.Top else Arrangement.Center,
                                 ) {
-                                    Icon(modifier = Modifier.size(24.dp), imageVector = if (isSelected) item.selectedIcon else item.icon,
-                                        contentDescription = null, tint = itemContentColor)
-                                    Spacer(Modifier.height(2.dp))
-                                    ProvideCouiContent {
-                                        Text(text = item.title, color = itemContentColor, fontSize = 10.sp,
-                                            lineHeight = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Icon(
+                                        modifier = Modifier.size(if (showLabels) 24.dp else 26.dp),
+                                        imageVector = if (isSelected) item.selectedIcon else item.icon,
+                                        contentDescription = if (showLabels) null else item.title,
+                                        tint = itemContentColor,
+                                    )
+                                    if (showLabels) {
+                                        Spacer(Modifier.height(2.dp))
+                                        ProvideCouiContent {
+                                            Text(text = item.title, color = itemContentColor, fontSize = 10.sp,
+                                                lineHeight = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
                                     }
                                 }
                             }

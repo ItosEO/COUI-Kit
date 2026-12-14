@@ -83,6 +83,7 @@ NavigationBar(
 
 - 省略 `style` 默认使用透明附件；`coloredActionStyle()` 省略 `containerColor` 即跟随主题强调色；`onClick` 可为 `null`（只保留拖拽与按压光效）。
 - 中间胶囊固定 `CouiCapsuleShape`，由顶层 `material` / `themeTint` / `lightColor` 控制；左右附件各自通过 `CouiNavigationBarAction.style` 控制。
+- `showLabels` 默认 `true`；设为 `false` 时隐藏标题文字并居中显示 `26.dp` 图标（`CouiNavigationItem.title` 仍用作无障碍描述）。
 
 ### 避坑
 
