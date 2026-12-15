@@ -3,6 +3,8 @@ package com.itos.coui.demo
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,6 +17,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.itos.coui.backdrop.CouiBackdrop
 import com.itos.coui.backdrop.couiBackdrop
@@ -36,6 +40,7 @@ import com.itos.coui.navigation.NavigationBar
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.theme.CouiTheme
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun ChromeDetail(page: String, dark: Boolean) {
@@ -46,14 +51,16 @@ internal fun ChromeDetail(page: String, dark: Boolean) {
     }
 }
 
-/** 主页面展示真实导航；此页专门比较两侧附件的独立显隐和操作。 */
 @Composable
 private fun NavigationSample(dark: Boolean) {
-    var selected by rememberSaveable { mutableIntStateOf(0) }
     var left by rememberSaveable { mutableStateOf(false) }
     var right by rememberSaveable { mutableStateOf(true) }
+    var haptics by rememberSaveable { mutableStateOf(true) }
+    var indicator by rememberSaveable { mutableStateOf(false) }
     val titles = listOf(stringResource(R.string.controls), stringResource(R.string.effects),
         stringResource(R.string.demo_settings))
+    val pager = rememberPagerState { titles.size }
+    val scope = rememberCoroutineScope()
     val rendering = if (Build.VERSION.SDK_INT >= 34) remember { runCatching { CouiFloatingRenderer() } } else null
     val renderer = rendering?.getOrNull()
 
@@ -63,16 +70,38 @@ private fun NavigationSample(dark: Boolean) {
         Divider()
         DemoSwitchPreference(title = stringResource(R.string.nav_right_visible), checked = right,
             onCheckedChange = { right = it })
+        Divider()
+        DemoSwitchPreference(title = stringResource(R.string.nav_drag_haptics), checked = haptics,
+            onCheckedChange = { haptics = it })
+        Divider()
+        DemoSwitchPreference(title = stringResource(R.string.nav_selection_indicator), checked = indicator,
+            onCheckedChange = { indicator = it })
     }
-    Group(title = stringResource(R.string.catalog_navigation)) {
-        ChromePreview(Modifier.height(224.dp)) { backdrop ->
+    Column(Modifier.fillMaxWidth().padding(top = CouiPageDefaults.categoryTopSpacing)) {
+        Text(
+            stringResource(R.string.catalog_navigation),
+            Modifier.padding(horizontal = 32.dp, vertical = 8.dp).heightIn(min = 16.dp).semantics { heading() },
+            style = rememberCouiTextStyle(CouiTextKind.GroupTitle),
+            color = CouiTheme.colorScheme.onSurfaceVariant,
+        )
+        ChromePreview(Modifier.height(224.dp), background = {
+            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
+                Box(Modifier.fillMaxSize().padding(bottom = 88.dp), contentAlignment = Alignment.Center) {
+                    Text(titles[page], color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
+                }
+            }
+        }) { backdrop ->
             if (Build.VERSION.SDK_INT >= 34 && renderer != null) {
                 NavigationBar(Modifier.align(Alignment.BottomCenter), backdrop, renderer,
                     items = listOf(
                         CouiNavigationItem(title = titles[0], icon = CouiIcons.Filled.Grid),
                         CouiNavigationItem(title = titles[1], icon = DemoIcons.Effects, selectedIcon = DemoIcons.EffectsSelected),
                         CouiNavigationItem(title = titles[2], icon = DemoIcons.Settings, selectedIcon = DemoIcons.SettingsSelected)),
-                    selectedIndex = selected, onSelection = { selected = it },
+                    selectedIndex = pager.targetPage,
+                    hapticFeedbackEnabled = haptics,
+                    showSelectionIndicator = indicator,
+                    pagerState = pager,
+                    onSelection = { scope.launch { pager.animateScrollToPage(it) } },
                     leftAction = CouiNavigationBarAction(
                         icon = CouiIcons.Filled.SettingDetail,
                         contentDescription = stringResource(R.string.nav_left_description),
@@ -91,9 +120,11 @@ private fun NavigationSample(dark: Boolean) {
                 )
             }
         }
-        if (Build.VERSION.SDK_INT < 34) DemoPreference(title = stringResource(R.string.requires_api_34), enabled = false)
-        rendering?.exceptionOrNull()?.let { Text(stringResource(R.string.renderer_error, it.message ?: it.javaClass.simpleName),
-            color = MaterialTheme.colorScheme.error) }
+        if (renderer == null) Group {
+            if (Build.VERSION.SDK_INT < 34) DemoPreference(title = stringResource(R.string.requires_api_34), enabled = false)
+            rendering?.exceptionOrNull()?.let { Text(stringResource(R.string.renderer_error, it.message ?: it.javaClass.simpleName),
+                color = MaterialTheme.colorScheme.error) }
+        }
     }
 }
 

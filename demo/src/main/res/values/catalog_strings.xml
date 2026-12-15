@@ -8,7 +8,7 @@
     <string name="intro_menu">Open list menus to test checks, submenus and scrolling.</string>
     <string name="intro_appbar">Test icon and text actions, disabled controls and entry animations. The home catalog shows a collapsing title.</string>
     <string name="intro_search">Try persistent search and expandable toolbar search.</string>
-    <string name="intro_navigation">Change the selected item and show or hide side actions.</string>
+    <string name="intro_navigation">Swipe the preview or drag across the bar and release to switch pages.</string>
     <string name="intro_fab">Choose a color preset for the floating button.</string>
     <string name="intro_settings">Compose section headers, summaries, icons, trailing content and row actions.</string>
     <string name="intro_timepicker">Combine integer wheels into 12-hour and 24-hour time pickers.</string>
@@ -192,6 +192,8 @@
     <string name="search_toolbar">Expandable toolbar search</string>
     <string name="nav_left_visible">Show settings action</string>
     <string name="nav_right_visible">Show new-item action</string>
+    <string name="nav_drag_haptics">Vibrate when dragging across tabs</string>
+    <string name="nav_selection_indicator">Show selection indicator</string>
     <string name="nav_left_description">Settings icon</string>
     <string name="nav_right_description">Add icon</string>
     <string name="checkbox_standalone">Standalone checkbox</string>
