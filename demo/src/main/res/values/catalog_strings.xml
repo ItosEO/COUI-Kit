@@ -194,6 +194,7 @@
     <string name="nav_right_visible">Show new-item action</string>
     <string name="nav_drag_haptics">Vibrate when dragging across tabs</string>
     <string name="nav_selection_indicator">Show selection indicator</string>
+    <string name="nav_show_labels">Show labels</string>
     <string name="nav_left_description">Settings icon</string>
     <string name="nav_right_description">Add icon</string>
     <string name="checkbox_standalone">Standalone checkbox</string>
