@@ -141,7 +141,9 @@ Item(Modifier.couiButtonFeedback(CouiTheme.isDark, source, enabled, list = true)
 
 拖动更新状态用 `onValueChange`，松手/键盘调节后持久化用 `onValueChangeFinished`：`Slider(Modifier.semantics { contentDescription = title }, value = level, onValueChange = { level = it }, valueRange = 0f..4f, steps = 3, showTickMarks = true, onValueChangeFinished = { onSave(level) })`。
 
-- **避坑**：`steps` 只计端点**之间**点数（`0f..4f` 要 5 档传 `steps = 3`）；隐藏刻度设 `showTickMarks = false` 并保留 `steps`，删 `steps` 会失量化步进；需要按需关闭内置触感反馈时传 `hapticEnabled = false`（默认 `true`）。
+传入 `hapticEnabled = false` 可关闭滑条的内置触感反馈。
+
+- **避坑**：`steps` 只计端点**之间**点数（`0f..4f` 要 5 档传 `steps = 3`）；隐藏刻度设 `showTickMarks = false` 并保留 `steps`，删 `steps` 会失量化步进。
 
 ## ProgressBar
 
