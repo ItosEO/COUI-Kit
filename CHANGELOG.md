@@ -4,6 +4,21 @@
 
 - **版本规则**：从 `17.0.0` 起，前两位跟随参考的 ColorOS 系统基线（如 `17.0`、`17.1`），第三位为该基线下的库正式版序号（同步发布至 Maven Central 与 JitPack）；正式版之间的高频预览使用下一正式版的 `-alphaN` 后缀（仅发布至 JitPack）。`coui`、`coui-material3` 与 `coui-icons` 始终同版本同步发布。
 
+## [17.0.2-alpha1] - 2026-12-15
+
+### 新增与改进
+
+- 新增 [`NavigationBar`](docs/components/navigation-bar.md) 拖动切换标签时的触感反馈，默认开启，可通过 `hapticFeedbackEnabled = false` 关闭。
+- 新增 `NavigationBar` 选中胶囊指示器，默认关闭，设置 `showSelectionIndicator = true` 后可通过 `pagerState` 跟随 `HorizontalPager` 的滑动、惯性与回弹。
+- 新增 `NavigationBar` 纯图标模式，设置 `showLabels = false` 后隐藏标题并居中显示 `26.dp` 图标，保留标题作为无障碍描述（#52）。
+- 新增 [`Slider`](docs/components/slider.md) 触感反馈开关，设置 `hapticEnabled = false` 可关闭滑动、边界与分段吸附的触感反馈（#54）。
+- 修复 `NavigationBar` 拖动预选后取消手势仍可能触发切页的问题。
+
+### 升级说明
+
+- 升级后请重新编译宿主模块，若原先在括号内按位置传入末尾回调，请改用具名参数 `onSelection` 或 `onValueChangeFinished`。
+- `17.0.2-alpha1` 仅通过 [JitPack](docs/guide/getting-started.md#jitpack) 发布，核心库坐标为 `com.github.itoseo.coui-kit:coui:17.0.2-alpha1`，`coui-material3` 和 `coui-icons` 请同步升级到同一版本。
+
 ## [17.0.1] - 2026-12-12
 
 以下为相对 `17.0.0` 的全部库模块变更（包含 `17.0.1-alpha1` 的浮动表面渲染优化）。
