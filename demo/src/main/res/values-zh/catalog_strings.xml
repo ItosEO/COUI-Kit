@@ -188,6 +188,7 @@
     <string name="nav_right_visible">显示右侧新建按钮</string>
     <string name="nav_drag_haptics">拖动切换标签时振动</string>
     <string name="nav_selection_indicator">显示选中胶囊</string>
+    <string name="nav_show_labels">显示标题</string>
     <string name="nav_left_description">设置图标</string>
     <string name="nav_right_description">添加图标</string>
     <string name="checkbox_standalone">独立复选框</string>

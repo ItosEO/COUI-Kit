@@ -83,6 +83,7 @@ NavigationBar(
 
 - 省略 `style` 默认使用透明附件；`coloredActionStyle()` 省略 `containerColor` 即跟随主题强调色；`onClick` 可为 `null`（只保留拖拽与按压光效）。
 - 中间胶囊固定 `CouiCapsuleShape`，由顶层 `material` / `themeTint` / `lightColor` 控制；左右附件各自通过 `CouiNavigationBarAction.style` 控制。
+- `showLabels` 默认 `true`；设为 `false` 时隐藏标题文字并居中显示 `26.dp` 图标（`CouiNavigationItem.title` 仍用作无障碍描述）。
 - 拖动底栏只预选，松手才提交。跨标签触感默认开启，传 `hapticFeedbackEnabled = false` 可关闭。选中胶囊默认关闭。
 - 与 `HorizontalPager` 联动时，传 `showSelectionIndicator = true, pagerState = pager, selectedIndex = pager.targetPage`。页序须与标签一致。胶囊跟随正文拖动和惯性，宿主在 `onSelection` 中调用 `animateScrollToPage` 时胶囊保持在目标标签。见[底栏示例](https://github.com/ItosEO/COUI-Kit/blob/main/docs/components/navigation-bar.md#跟随-horizontalpager)。
 

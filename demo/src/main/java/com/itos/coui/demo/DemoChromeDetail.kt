@@ -57,6 +57,7 @@ private fun NavigationSample(dark: Boolean) {
     var right by rememberSaveable { mutableStateOf(true) }
     var haptics by rememberSaveable { mutableStateOf(true) }
     var indicator by rememberSaveable { mutableStateOf(false) }
+    var showLabels by rememberSaveable { mutableStateOf(true) }
     val titles = listOf(stringResource(R.string.controls), stringResource(R.string.effects),
         stringResource(R.string.demo_settings))
     val pager = rememberPagerState { titles.size }
@@ -76,6 +77,9 @@ private fun NavigationSample(dark: Boolean) {
         Divider()
         DemoSwitchPreference(title = stringResource(R.string.nav_selection_indicator), checked = indicator,
             onCheckedChange = { indicator = it })
+        Divider()
+        DemoSwitchPreference(title = stringResource(R.string.nav_show_labels), checked = showLabels,
+            onCheckedChange = { showLabels = it })
     }
     Column(Modifier.fillMaxWidth().padding(top = CouiPageDefaults.categoryTopSpacing)) {
         Text(
@@ -101,6 +105,7 @@ private fun NavigationSample(dark: Boolean) {
                     hapticFeedbackEnabled = haptics,
                     showSelectionIndicator = indicator,
                     pagerState = pager,
+                    showLabels = showLabels,
                     onSelection = { scope.launch { pager.animateScrollToPage(it) } },
                     leftAction = CouiNavigationBarAction(
                         icon = CouiIcons.Filled.SettingDetail,
