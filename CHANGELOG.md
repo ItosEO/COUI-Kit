@@ -4,6 +4,13 @@
 
 - **版本规则**：从 `17.0.0` 起，前两位跟随参考的 ColorOS 系统基线（如 `17.0`、`17.1`），第三位为该基线下的库正式版序号（同步发布至 Maven Central 与 JitPack）；正式版之间的高频预览使用下一正式版的 `-alphaN` 后缀（仅发布至 JitPack）。`coui`、`coui-material3` 与 `coui-icons` 始终同版本同步发布。
 
+## [17.0.2-alpha2] - 2026-12-16
+
+### 升级说明
+
+- 相比 `17.0.2-alpha1`，三个库模块的源码和公开 API 均未变化，现有应用无需迁移。
+- `17.0.2-alpha2` 仅通过 [JitPack](docs/guide/getting-started.md#jitpack) 发布，使用时请将 `coui`、`coui-material3` 和 `coui-icons` 保持在同一版本。
+
 ## [17.0.2-alpha1] - 2026-12-15
 
 ### 新增与改进
