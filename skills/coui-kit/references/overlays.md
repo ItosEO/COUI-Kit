@@ -50,11 +50,14 @@ Box {
 
 ## Dialog 系列
 
+推荐由 App 自行判断是否为大屏设备。大屏设备上的 `Dialog`（两个重载）、`SingleChoiceDialog` 和 `InputDialog` 应传入 `placement = CouiDialogPlacement.Center` 居中显示，其他设备沿用默认的底部位置。COUI-Kit 不会自动判断设备类型。`LoadingDialog` 固定居中，不接收 `placement`。
+
 ```kotlin
 var visible by rememberSaveable { mutableStateOf(false) }
 val backdrop = rememberCouiWindowBackdrop()
 val material = if (CouiDialogDefaults.isMaterialSupported() && backdrop != null) CouiDialogDefaults.material(CouiTheme.isDark) else null
 Dialog(visible = visible, onDismissRequest = { visible = false }, title = title, message = message,
+    placement = if (isLargeScreen) CouiDialogPlacement.Center else CouiDialogPlacement.Bottom,
     confirmAction = CouiDialogAction(confirmText, { onConfirm(); visible = false }),
     dismissAction = CouiDialogAction(cancelText, { visible = false }), material = material, backdrop = backdrop)
 ```
