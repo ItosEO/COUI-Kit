@@ -71,6 +71,7 @@ CouiTheme(darkTheme = dark, colorScheme = colors) {
   | `surface` | 组件与弹窗表面色 | 必填 |
   | `container` | 通用容器底色 | 必填；菜单等顶层容器另使用 `menuSurface`（默认 `container`） |
   | `card` | 列表分组卡片底色 | 自定义色板省略时沿用 `container`；`CouiPresets.Dark` 使用半透明白色 `0x1AFFFFFF` 叠加页面背景 |
+  | `barMaterialBase` | 顶栏按钮、搜索框、底栏胶囊、透明附件与悬浮操作栏的混色基准，透明度由材质预设决定 | 默认沿用原厂材质。M3 深色模式在 `surfaceBright` 原色上叠加 4% 白色，保留动态配色的色相 |
 
 - **页面分组配色工厂**：
   - `CouiPageDefaults.themeColors(dark)`：分别读取当前主题的 `background` 与 `card` 等角色，适合随 `CouiTheme` 或 Material 3 主题联动；宿主应将页面底色传给自己的页面容器。
