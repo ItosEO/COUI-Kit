@@ -4,6 +4,24 @@
 
 - **版本规则**：从 `17.0.0` 起，前两位跟随参考的 ColorOS 系统基线（如 `17.0`、`17.1`），第三位为该基线下的库正式版序号（同步发布至 Maven Central 与 JitPack）；正式版之间的高频预览使用下一正式版的 `-alphaN` 后缀（仅发布至 JitPack）。`coui`、`coui-material3` 与 `coui-icons` 始终同版本同步发布。
 
+## [17.0.2] - 2026-12-22
+
+以下为相对 `17.0.1` 的全部库模块变更。
+
+### 新增与改进
+
+- 新增 `NavigationBar` 拖动切换标签时的触感反馈，默认开启，可通过 `hapticFeedbackEnabled = false` 关闭。
+- 新增 `NavigationBar` 选中胶囊，设置 `showSelectionIndicator = true` 开启，传入 `pagerState` 后可跟随页面滑动、惯性滚动与回弹。
+- 新增 `NavigationBar` 纯图标模式，设置 `showLabels = false` 后居中显示 `26.dp` 图标，并保留标题作为无障碍描述（#52）。
+- 新增 `Slider` 触感反馈开关，设置 `hapticEnabled = false` 可关闭滑动、边界与分段吸附反馈（#54）。
+- 修复底栏拖动预选后取消手势仍可能触发切页的问题。
+- 新增 `CouiColorScheme.barMaterialBase`，供顶栏按钮、搜索框、底栏胶囊、透明附件和悬浮操作栏共用材质底色。
+- 优化 M3 深色模式下的悬浮组件配色，保留主题色相，改善关闭轮廓光时组件边界与背景难以区分的问题。
+
+### 升级说明
+
+- `17.0.2` 通过 Maven Central 与 JitPack 同步发布，核心库坐标分别为 `io.github.itoseo:coui:17.0.2` 与 `com.github.itoseo.coui-kit:coui:17.0.2`，请将使用的 COUI 模块统一升级至同一渠道的 `17.0.2`。
+
 ## [17.0.2-alpha2] - 2026-12-16
 
 ### 升级说明
