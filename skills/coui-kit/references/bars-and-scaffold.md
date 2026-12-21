@@ -68,6 +68,8 @@ CollapsingTopAppBar(state = behavior.state, searchState = search, backdrop = bac
 
 **API 34+**。顶栏内直接调用。顶栏外传 `backdrop`，或从 `ProvideCouiBackdrop` / COUI `Scaffold` 栏位获取背景源。背景源须排除按钮自身，缺少背景源时抛出异常。独立按钮可用普通 `Row` 排列。`TopAppBarButtonGroup` 依赖顶栏过渡浮层。弹菜单见[按钮菜单](overlays.md#按钮菜单)。
 
+自定义顶栏按钮样式时，优先复用 `CouiTopAppBarButtonDefaults.style()` 返回的材质。顶栏搜索框和搜索按钮使用 `style(search = true)`。直接调用该对象的 `material()` 或 `systemMaterial()` 会跳过主题底色 `barMaterialBase`，仅设置 `themeTint` 无法恢复完整的主题配色。
+
 ## NavigationBar
 
 **API 34+**。放入 COUI `Scaffold.bottomBar`，勿叠 `navigationBarsPadding()`：
