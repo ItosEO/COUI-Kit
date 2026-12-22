@@ -89,6 +89,7 @@ CouiTheme(darkTheme = dark, colorScheme = colors) {
 | 表面、文字、次要文字、分隔线 | `surface`、`onSurface`、`onSurfaceVariant`、`outlineVariant` |
 | 页面背景 / 分组卡片 | `background` / `surfaceBright` |
 | `Chip` 文字、图标与底色 | `onSurface`，底色按明暗模式和启用状态调整透明度 |
+| `SegmentedControl` 普通填色底轨 | `onSurface`，浅色模式约 6% 不透明度，深色模式约 12%。选中指示器沿用原厂配色 |
 | 菜单模糊补底 / 无 `Backdrop` 的容器 | `surface` / `surfaceBright` |
 | 普通内容 / 菜单项 / 菜单头部标签 | `bodyLarge` / `labelLarge` / `bodySmall` |
 
