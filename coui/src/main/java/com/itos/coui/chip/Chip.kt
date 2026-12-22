@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -37,6 +38,7 @@ import com.itos.coui.theme.ProvideCouiContent
 
 /**
  * 轻点标签调用 [onClick]，拖动达到触摸阈值后接管手势，松手回弹。
+ * 背景、按压蒙层、内容裁剪和焦点描边共用 [shape]，默认使用 [CouiCapsuleShape]。
  * [icon] 与 [label] 共享内容色，默认排版由 [CouiChipDefaults.textStyle] 提供。
  * COUI 文字可使用 [CouiTextKind.Chip] 获得单行省略。
  */
@@ -47,6 +49,7 @@ fun Chip(
     enabled: Boolean = true,
     dark: Boolean = CouiTheme.isDark,
     colors: CouiChipColors = CouiChipDefaults.colors(dark),
+    shape: Shape = CouiCapsuleShape,
     icon: (@Composable () -> Unit)? = null,
     label: @Composable () -> Unit,
 ) {
@@ -70,8 +73,8 @@ fun Chip(
                 translationX = motion.translationX.value
                 translationY = motion.translationY.value
             }
-            .couiFocusOutline(interaction, enabled, colors.focusOutline, CouiCapsuleShape)
-            .clip(CouiCapsuleShape)
+            .couiFocusOutline(interaction, enabled, colors.focusOutline, shape)
+            .clip(shape)
             .background(if (enabled) colors.container else colors.disabledContainer)
             .couiControlFeedback(dark, interaction, enabled, mask.progress)
             .padding(horizontal = 12.dp),

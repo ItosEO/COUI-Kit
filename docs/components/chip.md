@@ -24,15 +24,18 @@ fun SearchHistoryItem(query: String, onSearch: (String) -> Unit) {
 
 传入 `enabled = false` 可禁用点击、拖动和按压反馈。多个标签可用 Compose 的 `FlowRow` 排列，间距、顺序和历史记录由宿主管理。
 
-## 尺寸与前置图标
+## 尺寸、形状与前置图标
 
 默认宽度随内容变化，范围为 **52–300 dp**，最小高度为 **32 dp**。左右内边距各 12 dp，`label` 插槽最大宽度为 **200 dp**。父布局或外部 `Modifier` 可以约束组件尺寸，给组件加宽不会放宽标签插槽的上限。
 
-`icon` 使用 16 dp 的图标位，与标签间隔 4 dp。省略时不占空间。下例使用可选的 [COUI 图标集](icons.md)，图标与文字共用一次点击。
+`shape` 默认为平滑胶囊 `CouiCapsuleShape`。自定义形状时直接传入 Compose `Shape`，背景、按压蒙层、内容裁剪和焦点描边会共用该轮廓。外层 `Modifier.clip` 可能裁掉焦点描边和拖动时的内容。
+
+`icon` 使用 16 dp 的图标位，与标签间隔 4 dp。省略时不占空间。下例使用 8 dp 圆角矩形和可选的 [COUI 图标集](icons.md)，图标与文字共用一次点击。
 
 ~~~kotlin
 Chip(
     onClick = { onSearch(query) },
+    shape = RoundedCornerShape(8.dp),
     icon = { Icon(imageVector = CouiIcons.Filled.Wifi, contentDescription = null) },
 ) {
     Text(text = query, kind = CouiTextKind.Chip)

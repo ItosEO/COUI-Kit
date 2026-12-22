@@ -28,7 +28,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -336,7 +338,8 @@ internal fun Modifier.couiFocusOutline(
     val focused by interactionSource.collectIsFocusedAsState()
     val focus = rememberMaskProgress(enabled && focused)
     return drawWithCache {
-        val path = (shape.createOutline(size, layoutDirection, this) as Outline.Generic).path
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val path = if (outline is Outline.Generic) outline.path else Path().apply { addOutline(outline) }
         // getDimensionPixelOffset(default_focus_stroke_radius) 先取整；外半笔宽为 3dp。
         val stroke = Stroke(3.dp.toPx().toInt() * 2f)
         onDrawBehind {

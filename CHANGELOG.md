@@ -4,6 +4,20 @@
 
 - **版本规则**：从 `17.0.0` 起，前两位跟随参考的 ColorOS 系统基线（如 `17.0`、`17.1`），第三位为该基线下的库正式版序号（同步发布至 Maven Central 与 JitPack）；正式版之间的高频预览使用下一正式版的 `-alphaN` 后缀（仅发布至 JitPack）。`coui`、`coui-material3` 与 `coui-icons` 始终同版本同步发布。
 
+## [17.0.3-alpha1] - 2026-12-22
+
+### 新增与改进
+
+- 新增独立操作标签 [`Chip`](docs/components/chip.md)，支持前置图标、自定义内容和拖动回弹，默认使用平滑胶囊，可通过 `shape` 自定义轮廓。
+- 新增 `CouiTextKind.Chip`，与 `ChipTab` 共用 14 sp 中等字重的单行文字预设。
+- 优化 [`SegmentedControl`](docs/components/segmented-control.md) 普通填色模式的底轨配色，跟随主题 `onSurface` 并保留原有透明度。
+- 修复拖动按钮和悬浮控件时，停顿或松手可能带动页面滚动的问题。
+
+### 升级说明
+
+- 对 `CouiTextKind` 使用穷举 `when` 的调用方需补充 `Chip` 分支。
+- `17.0.3-alpha1` 仅通过 [JitPack](docs/guide/getting-started.md#jitpack) 发布，核心库坐标为 `com.github.itoseo.coui-kit:coui:17.0.3-alpha1`，`coui-material3` 和 `coui-icons` 请同步升级到同一版本。
+
 ## [17.0.2] - 2026-12-22
 
 以下为相对 `17.0.1` 的全部库模块变更。

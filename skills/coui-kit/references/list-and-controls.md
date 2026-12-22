@@ -178,7 +178,7 @@ if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 
 ## Chip
 
-`com.itos.coui.chip.Chip`（API 31+）无需 `backdrop`。前置图标用 `icon`，尾随 `label` 插槽可用 COUI `Text`。单选分类用 `ChipTabRow`。
+`com.itos.coui.chip.Chip`（API 31+）无需 `backdrop`。用 `shape` 修改默认胶囊轮廓，`icon` 放前置图标，`label` 放 COUI `Text`。单选分类用 `ChipTabRow`。
 
 ```kotlin
 Chip(onClick = { onSearch(query) }) {

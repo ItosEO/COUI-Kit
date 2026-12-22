@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,16 +40,22 @@ import com.itos.coui.menu.Menu
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.menu.couiMenuAnchor
 import com.itos.coui.menu.rememberCouiMenuAnchor
+import com.itos.coui.shape.CouiCapsuleShape
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.Text as CouiText
 
 @Composable
 internal fun ChipSample() {
     var enabled by rememberSaveable { mutableStateOf(true) }
+    var rounded by rememberSaveable { mutableStateOf(false) }
     var clicks by rememberSaveable { mutableIntStateOf(0) }
+    val shape = if (rounded) RoundedCornerShape(8.dp) else CouiCapsuleShape
     Group {
         DemoSwitchPreference(title = stringResource(R.string.chip_enabled), checked = enabled,
             onCheckedChange = { enabled = it })
+        Divider()
+        DemoSwitchPreference(title = stringResource(R.string.chip_rounded_rectangle), checked = rounded,
+            onCheckedChange = { rounded = it })
     }
     Group(title = stringResource(R.string.chip_history), footer = stringResource(R.string.sample_press_count, clicks)) {
         FlowRow(
@@ -59,6 +66,7 @@ internal fun ChipSample() {
             Chip(
                 onClick = { clicks++ },
                 enabled = enabled,
+                shape = shape,
                 icon = { Icon(imageVector = CouiIcons.Filled.Wifi, contentDescription = null) },
             ) {
                 CouiText(text = stringResource(R.string.menu_row_option_one), kind = CouiTextKind.Chip)
@@ -66,7 +74,7 @@ internal fun ChipSample() {
             listOf(R.string.settings_privacy, R.string.settings_font,
                 R.string.settings_sound, R.string.chip_long_label).forEach { id ->
                 key(id) {
-                    Chip(onClick = { clicks++ }, enabled = enabled) {
+                    Chip(onClick = { clicks++ }, enabled = enabled, shape = shape) {
                         CouiText(text = stringResource(id), kind = CouiTextKind.Chip)
                     }
                 }
