@@ -176,6 +176,16 @@ if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 - **触摸反馈** 按下时锥光沿用暂停动画收起，跟手光在背景内渐入。松手后跟手光淡出，锥光按播放状态恢复。跟手光独立于播放状态和 `showConicLight`。
 - **锥光编译失败** 省略 `renderer` 时首次启用锥光才编译。需要提前处理失败时，使用 `remember { runCatching { CouiConicProgressRenderer() } }`，每个节点独立持有。[进度条](https://github.com/ItosEO/COUI-Kit/blob/main/docs/components/progress-bar.md)
 
+## Chip
+
+`com.itos.coui.chip.Chip`（API 31+）无需 `backdrop`。前置图标用 `icon`，尾随 `label` 插槽可用 COUI `Text`。单选分类用 `ChipTabRow`。
+
+```kotlin
+Chip(onClick = { onSearch(query) }) {
+    Text(text = query, kind = CouiTextKind.Chip)
+}
+```
+
 ## ChipTabRow
 
 **API 34+**。放在背景源之外并留足投影空间；前置筛选菜单按钮放 `leadingAction` 避免切走分类：
