@@ -184,7 +184,10 @@ fun Switch(
                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
                         if (change.isConsumed) break
                         val point = rawPosition(event, change.position) ?: break
-                        if (accepted && (change.position - down.position).getDistance() > viewConfiguration.touchSlop) dragging = true
+                        if (accepted && !dragging) {
+                            val distance = (change.position - down.position).getDistance()
+                            dragging = distance > 0f && distance >= viewConfiguration.touchSlop
+                        }
                         if (dragging) {
                             change.consume()
                             if (change.pressed) {

@@ -83,7 +83,7 @@ fun Modifier.couiTouchMotion(
     targetSize: ((Offset) -> IntSize?)? = null,
 ): Modifier = couiTouchMotion(motion, expanded, cancelOnConsumedMove = false, targetSize = targetSize)
 
-/** 弹窗可跟随父滚动取消；底栏和 FAB 可在拖拽越过阈值后接管移动，公开入口仍只观察。 */
+/** 独立控件可在达到触摸阈值后接管拖动，滚动弹窗可跟随父滚动取消。 */
 internal fun Modifier.couiTouchMotion(
     motion: CouiTouchMotion,
     expanded: Boolean,
@@ -157,14 +157,13 @@ internal fun Modifier.couiTouchMotion(
                             if (previous != null) dragOrigin += position - previous
                             motion.switchPointer(previous, position)
                         }
-                        if (consumeDrag && pointer.pressed &&
-                            (ownsDrag || (position - dragOrigin).getDistance() > viewConfiguration.touchSlop)
-                        ) {
-                            ownsDrag = true
-                            // Initial 阶段接管移动，父滚动和子项点击均能在本帧取消，普通轻触不受影响。
-                            event.changes.forEach { change ->
-                                if (change.pressed && change.position != change.previousPosition) change.consume()
-                            }
+                        if (consumeDrag && !ownsDrag) {
+                            val distance = (position - dragOrigin).getDistance()
+                            ownsDrag = distance > 0f && distance >= viewConfiguration.touchSlop
+                        }
+                        if (ownsDrag) {
+                            // Foundation 会从未消费的静止帧重新接管拖动，直到抬手都要保留当前手势。
+                            event.changes.forEach { it.consume() }
                         }
                         if (newPointer != null) velocityPointer = newPointer.id
                         if (event.changes.any { it.id == velocityPointer && !it.pressed } &&
