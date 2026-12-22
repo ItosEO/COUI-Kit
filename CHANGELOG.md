@@ -4,6 +4,18 @@
 
 - **版本规则**：从 `17.0.0` 起，前两位跟随参考的 ColorOS 系统基线（如 `17.0`、`17.1`），第三位为该基线下的库正式版序号（同步发布至 Maven Central 与 JitPack）；正式版之间的高频预览使用下一正式版的 `-alphaN` 后缀（仅发布至 JitPack）。`coui`、`coui-material3` 与 `coui-icons` 始终同版本同步发布。
 
+## [17.0.3-alpha2] - 2026-12-22
+
+### 新增与改进
+
+- 新增 [`BottomSheet` 居中显示](docs/components/bottom-sheet.md#显示位置)，大屏设备推荐传入 `placement = CouiDialogPlacement.Center`，面板默认仍贴底。
+- 优化贴底和居中面板的下拉关闭手势，松手时下移不足面板高度的 20% 会回弹，避免短距离甩动误关。
+
+### 升级说明
+
+- 升级后请重新编译调用 `BottomSheet` 的模块，原先在括号内按位置传入末尾 `content` 的调用请改用具名参数或尾随 Lambda。
+- `17.0.3-alpha2` 仅通过 [JitPack](docs/guide/getting-started.md#jitpack) 发布，核心库坐标为 `com.github.itoseo.coui-kit:coui:17.0.3-alpha2`，`coui-material3` 和 `coui-icons` 请同步升级到同一版本。
+
 ## [17.0.3-alpha1] - 2026-12-22
 
 ### 新增与改进

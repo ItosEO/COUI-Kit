@@ -53,6 +53,7 @@ Demo 二级页统一使用 `LargeTopAppBar`（参考的原厂设置二级页使�
 | 组件 | 定制行为 | 作用范围与依据 |
 | --- | --- | --- |
 | [BottomSheet](../components/bottom-sheet.md) | 顶部两侧按钮对面板底图做局部模糊，并叠加半透明底色。 | Android 14（API 34）及以上生效。原厂 Panel 的窗口内 Drawable 分支关闭按钮自身的模糊。 |
+| [BottomSheet 下拉关闭](../components/bottom-sheet.md#装配注意事项) | 最小下拉距离为面板自身高度的 20%。松手时未达到该距离，即使快速下甩也会回弹。 | 贴底和居中面板均适用。原厂时钟的添加闹钟页在正文顶部的窗口坐标不超过 850px 时拦截关闭。短面板展开时可能已越过这条线，因此本库按面板实际下移的距离判断，兼顾半屏和分屏场景。 |
 | 模糊材质组件（`Dialog` 系列、`BottomSheet`、`Menu`、`NavigationBar`、`SearchBar`、`TopAppBar` 按钮与搜索、`MessageInputBar`、透明 `SegmentedControl`、`ChipTab` 系列） | 按库内统一固定强度与共享保亮度算法叠加染色基准色，保留材质明暗层次。 | 仅在启用模糊材质且 `themeTint` 非透明时生效（原生默认透明，M3 适配默认取宿主 `surface`）；不影响不透明表面与渐变遮罩。见[外观与预设](appearance.md#背景材质染色)。 |
 | [Chip](../components/chip.md) | 沿用设置搜索历史的按压蒙层，最小高度调整为 32 dp，文字采用 ChipTab 的中等字重，支持按钮式拖动和回弹。 | 单个标签达到拖动阈值后接管手势。`ChipTabRow` 仍由分类栏处理横向滚动。 |
 | `ChipTab` | 投影复用库内顶栏胶囊按钮预设并随选中进度变化，减轻浅色背景上的底部亮带。 | 仅代表投影预设选择，不表示分类间距、滚动或边缘渐隐属于主动视觉定制。见 [CouiChipTabDefaults](../../coui/src/main/java/com/itos/coui/chip/CouiChipTabDefaults.kt) 与[装配依据](../../.agents/notes/implemented/feature/2026-10-24-chip-tab.md)。 |
