@@ -44,35 +44,45 @@ fun Modifier.couiPressMotion(
     press: CouiPressMotion,
     enabled: Boolean = true,
     cancelOnConsumedMove: Boolean = false,
+): Modifier = couiPressMotion(press, enabled, cancelOnConsumedMove, onPressedChange = null)
+
+/** 让按压蒙层与缩放共用触摸会话，避免滚动容器延迟发送 PressInteraction。 */
+internal fun Modifier.couiPressMotion(
+    press: CouiPressMotion,
+    enabled: Boolean,
+    cancelOnConsumedMove: Boolean,
+    onPressedChange: ((Boolean) -> Unit)?,
 ): Modifier =
-    pointerInput(press, enabled, cancelOnConsumedMove) {
+    pointerInput(press, enabled, cancelOnConsumedMove, onPressedChange) {
         if (!enabled) return@pointerInput
         var pressed = false
         var cancelled = false
+        fun updatePressed(value: Boolean) {
+            if (value == pressed) return
+            pressed = value
+            if (value) press.press(size) else press.release()
+            onPressedChange?.invoke(value)
+        }
         try {
             awaitPointerEventScope {
                 while (true) {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
                     val hasPointers = event.changes.any { it.pressed }
-                    val nowPressed = !cancelled && !event.isCouiTouchCancelled() && hasPointers
-                    if (nowPressed && !pressed) press.press(size)
-                    if (!nowPressed && pressed) press.release()
-                    pressed = nowPressed
+                    updatePressed(!cancelled && !event.isCouiTouchCancelled() && hasPointers)
                     if (!hasPointers) cancelled = false
                     if (cancelOnConsumedMove) {
                         val finalEvent = awaitPointerEvent(PointerEventPass.Final)
                         if (pressed && finalEvent.changes.any {
                                 it.isConsumed && it.pressed && it.position != it.previousPosition
                             }) {
-                            press.release()
-                            pressed = false
+                            updatePressed(false)
                             cancelled = true
                         }
                     }
                 }
             }
         } finally {
-            if (pressed) press.release()
+            updatePressed(false)
         }
     }
 

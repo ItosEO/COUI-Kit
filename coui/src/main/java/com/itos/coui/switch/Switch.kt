@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import com.itos.coui.effect.couiSwitchFeedback
-import com.itos.coui.effect.couiSwitchFocusOutline
+import com.itos.coui.effect.couiFocusOutline
 import com.itos.coui.shape.CouiCapsuleShape
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -226,7 +226,7 @@ fun Switch(
     }.onGloballyPositioned { coordinates = it }
         .wrapContentSize(Alignment.Center).requiredSize(CouiSwitchDefaults.width, CouiSwitchDefaults.height)
         // 焦点位于轨道外侧，必须在轨道自身的裁剪层之外绘制。
-        .couiSwitchFocusOutline(source, enabled, colors.focusOutline, CouiSwitchDefaults.shape)
+        .couiFocusOutline(source, enabled, colors.focusOutline, CouiSwitchDefaults.shape)
         .clip(CouiSwitchDefaults.shape).drawBehind {
             // 与滑块在绘制阶段读取同一帧，避免颜色先经重组、位置直接绘制造成错帧。
             val track = if (enabled) Color(ColorUtils.blendARGB(

@@ -302,10 +302,21 @@ internal fun Modifier.couiSwitchFeedback(
     enabled: Boolean,
     touchPressed: Boolean,
 ): Modifier {
-    val hovered by interactionSource.collectIsHoveredAsState()
     val pressed by interactionSource.collectIsPressedAsState()
-    val hover = rememberMaskProgress(enabled && hovered)
     val press = rememberMaskProgress(enabled && (pressed || touchPressed))
+    return couiControlFeedback(dark, interactionSource, enabled, press)
+}
+
+/** 自带背景的控件只叠加悬停和按压蒙层，焦点由外描边表示。 */
+@Composable
+internal fun Modifier.couiControlFeedback(
+    dark: Boolean,
+    interactionSource: MutableInteractionSource,
+    enabled: Boolean,
+    press: State<Float>,
+): Modifier {
+    val hovered by interactionSource.collectIsHoveredAsState()
+    val hover = rememberMaskProgress(enabled && hovered)
     return hoverable(interactionSource, enabled).drawBehind {
         if (enabled) {
             drawRect(maskColor(hover.value, if (dark) 0x26FFFFFF else 0x14000000))
@@ -314,9 +325,9 @@ internal fun Modifier.couiSwitchFeedback(
     }
 }
 
-/** COUIStrokeDrawable 的 TYPE_OUTER：沿项目形状画双倍笔宽，再裁掉轨道内部。 */
+/** COUIStrokeDrawable 的 TYPE_OUTER 沿控件形状画双倍笔宽，再裁掉内部。 */
 @Composable
-internal fun Modifier.couiSwitchFocusOutline(
+internal fun Modifier.couiFocusOutline(
     interactionSource: MutableInteractionSource,
     enabled: Boolean,
     color: Color,

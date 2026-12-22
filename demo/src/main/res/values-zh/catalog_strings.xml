@@ -44,6 +44,11 @@
     <string name="stepper_increase">增加</string>
     <string name="progress_pause">暂停</string>
     <string name="progress_resume">继续</string>
+    <string name="chip_title">Chip</string>
+    <string name="intro_single_chip">点击搜索历史标签，查看按压反馈。</string>
+    <string name="chip_enabled">启用 Chip</string>
+    <string name="chip_history">搜索历史</string>
+    <string name="chip_long_label">息屏时允许在锁屏界面显示通知内容</string>
     <string name="intro_chip">滑动分类栏并选择分类，支持独立图标按钮。</string>
     <string name="menu_actions">菜单项</string>
     <string name="settings_title">设置二级页</string>

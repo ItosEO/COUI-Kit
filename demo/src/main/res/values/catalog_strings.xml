@@ -44,6 +44,11 @@
     <string name="stepper_increase">Increase</string>
     <string name="progress_pause">Pause</string>
     <string name="progress_resume">Resume</string>
+    <string name="chip_title">Chip</string>
+    <string name="intro_single_chip">Tap a search history label to see press feedback.</string>
+    <string name="chip_enabled">Enable Chip</string>
+    <string name="chip_history">Search history</string>
+    <string name="chip_long_label">Allow notifications on the lock screen when the display is off</string>
     <string name="intro_chip">Scroll and select categories, with an optional icon button.</string>
     <string name="menu_actions">Menu items</string>
     <string name="settings_title">Settings page</string>

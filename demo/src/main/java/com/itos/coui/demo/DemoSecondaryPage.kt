@@ -46,6 +46,7 @@ internal fun DemoSecondaryPage(page: String, dark: Boolean, preferences: DemoPre
                 "sheets" -> SheetSamples(dark)
                 "sliders", "switch", "checkbox", "dialogs", "menu" -> ComponentDetail(page, dark, toggleTheme)
                 "progress_bar" -> ProgressBarSample()
+                "single_chip" -> ChipSample()
                 "chip" -> ChipTabSample(dark)
                 "segment" -> SegmentedControlSample(dark)
                 "effect_backdrop" -> BlurTutorial(dark)
