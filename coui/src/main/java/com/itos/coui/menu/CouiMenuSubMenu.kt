@@ -306,7 +306,7 @@ internal fun <T> CouiMenuWithSubMenu(
             }) else null,
             mergeSource = mainMaterial.source.takeIf { compact })
     } else CouiMenuMaterial()
-    val currentActivate by rememberUpdatedState(::activate)
+    val currentActivate by rememberUpdatedState { panel: CouiMenuPanel<T>, index: Int -> activate(panel, index) }
     val currentCompact by rememberUpdatedState(compact)
     val context = LocalContext.current
     val accessibility = remember(context) { context.getSystemService(AccessibilityManager::class.java) }
