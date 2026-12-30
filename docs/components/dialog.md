@@ -273,6 +273,8 @@ val pageModifier = Modifier.fillMaxSize().background(pageBackground).windowInset
 
 ## 显示加载弹窗
 
+只在页面内显示圆环或需要自定义线宽时，可单独使用 [LoadingIndicator](loading-indicator.md)。
+
 `LoadingDialog` 在屏幕中央显示循环转动的弧线和一行提示。把调用常驻留在组合中，由宿主在任务开始和结束时更新 `visible`：
 
 ~~~kotlin

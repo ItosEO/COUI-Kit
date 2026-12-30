@@ -1,39 +1,28 @@
 package com.itos.coui.dialog
 
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.lerp
 import androidx.compose.ui.window.DialogProperties
 import com.itos.coui.backdrop.CouiBackdrop
+import com.itos.coui.progressbar.LoadingIndicator
 import com.itos.coui.theme.CouiTheme
 
 private object LoadingDialogDefaults {
@@ -43,12 +32,6 @@ private object LoadingDialogDefaults {
     val horizontalPadding = 16.dp
     val verticalPadding = 28.dp
     val spacing = 12.dp
-    val indicatorSize = 36.dp
-    const val durationMillis = 1267
-    const val lastKeyframe = 75f
-    const val shortestArcKeyframe = 37f
-    val trimFirst = CubicBezierEasing(.167f, .167f, .833f, 1f)
-    val trimSecond = CubicBezierEasing(.167f, 0f, .833f, .833f)
 }
 
 /**
@@ -103,7 +86,7 @@ fun LoadingDialog(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(LoadingDialogDefaults.spacing, Alignment.CenterVertically),
         ) {
-            LoadingIndicator(dark)
+            LoadingIndicator(modifier = Modifier.clearAndSetSemantics {}, dark = dark)
             BasicText(
                 text = message,
                 style = rememberDialogTextStyle(DialogTextKind.Loading).copy(color = colors.message, textAlign = TextAlign.Center),
@@ -111,44 +94,5 @@ fun LoadingDialog(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-    }
-}
-
-@Composable
-private fun LoadingIndicator(dark: Boolean) {
-    val frame by rememberInfiniteTransition(label = "LoadingDialog").animateFloat(
-        initialValue = 0f,
-        targetValue = LoadingDialogDefaults.lastKeyframe + 1f,
-        animationSpec = infiniteRepeatable(tween(LoadingDialogDefaults.durationMillis, easing = LinearEasing)),
-        label = "Frame",
-    )
-    val color = if (dark) Color.White else Color.Black
-    Canvas(Modifier.size(LoadingDialogDefaults.indicatorSize)) {
-        val current = frame.coerceAtMost(LoadingDialogDefaults.lastKeyframe)
-        val middle = LoadingDialogDefaults.shortestArcKeyframe
-        val trim: Float
-        val offset: Float
-        if (current <= middle) {
-            val progress = current / middle
-            trim = lerp(.24f, .86f, LoadingDialogDefaults.trimFirst.transform(progress))
-            offset = lerp(-90f, -41f, progress)
-        } else {
-            val progress = (current - middle) / (LoadingDialogDefaults.lastKeyframe - middle)
-            trim = lerp(.86f, .24f, LoadingDialogDefaults.trimSecond.transform(progress))
-            offset = lerp(-41f, 270f, progress)
-        }
-        // 合并原厂椭圆与两级旋转，Trim Paths 的起点和终点共用同一帧。
-        val rotation = lerp(90f, 450f, current / LoadingDialogDefaults.lastKeyframe)
-        val diameter = size.minDimension * (78f / 84f)
-        drawArc(
-            color = color,
-            startAngle = rotation + offset + trim * 360f,
-            sweepAngle = (1f - trim) * 360f,
-            useCenter = false,
-            topLeft = center - Offset(diameter / 2f, diameter / 2f),
-            size = Size(diameter, diameter),
-            alpha = 216f / 255f,
-            style = Stroke(width = size.minDimension * (6f / 84f)),
-        )
     }
 }

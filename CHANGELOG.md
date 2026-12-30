@@ -4,6 +4,10 @@
 
 - **版本规则**：从 `17.0.0` 起，前两位跟随参考的 ColorOS 系统基线（如 `17.0`、`17.1`），第三位为该基线下的库正式版序号（同步发布至 Maven Central 与 JitPack）；正式版之间的高频预览使用下一正式版的 `-alphaN` 后缀（仅发布至 JitPack）。`coui`、`coui-material3` 与 `coui-icons` 始终同版本同步发布。
 
+## [17.0.4-alpha1] - 2026-12-30
+
+- 新增独立加载指示器 [LoadingIndicator](docs/components/loading-indicator.md)，支持通过 `Modifier.size` 调整外径、通过 `strokeWidth` 设置圆环线宽。`LoadingDialog` 复用该组件，保留原有接口和默认外观。
+
 ## [17.0.3] - 2026-12-30
 
 以下为相对 `17.0.2` 的全部库模块变更。
